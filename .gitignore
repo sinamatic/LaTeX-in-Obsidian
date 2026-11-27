@@ -1,1 +1,6 @@
 .DS_Store
+/copilot
+.agents/
+.copilot/
+.obsidian/plugins/copilot/
+typst-ohm/

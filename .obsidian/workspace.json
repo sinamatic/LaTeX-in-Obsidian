@@ -11,30 +11,28 @@
             "id": "0856e231c4c5c7fd",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "typst-source",
               "state": {
-                "file": "Project Documentation.md",
-                "mode": "source",
-                "source": false
+                "file": "typst-ohm/main.typ"
               },
-              "icon": "lucide-file",
-              "title": "Project Documentation"
+              "icon": "file-type",
+              "title": "main"
             }
           }
         ]
       },
       {
-        "id": "b62b49d9b49b5ac0",
+        "id": "6b2197aac69198b9",
         "type": "tabs",
         "children": [
           {
-            "id": "08eeb49e90ad4e94",
+            "id": "bec8c1d071e06f93",
             "type": "leaf",
             "state": {
               "type": "typst-preview",
               "state": {
-                "vaultPath": "clean-othaw-0.3/template/main.typ",
-                "themeOverride": "light",
+                "vaultPath": "typst-ohm/main.typ",
+                "themeOverride": null,
                 "pinned": false
               },
               "icon": "book-open",
@@ -119,7 +117,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Project Documentation.md",
+                "file": "typst-ohm/main.typ",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -138,7 +136,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Project Documentation.md",
+                "file": "typst-ohm/main.typ",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -181,7 +179,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Project Documentation.md",
+                "file": "typst-ohm/main.typ",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -189,13 +187,23 @@
               "icon": "lucide-list",
               "title": "Gliederung"
             }
+          },
+          {
+            "id": "be5c499e4d529a01",
+            "type": "leaf",
+            "state": {
+              "type": "copilot-agent-chat-view",
+              "state": {},
+              "icon": "copilot-agent",
+              "title": "Copilot Chat"
+            }
           }
-        ]
+        ],
+        "currentTab": 5
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 517.3515625
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -205,43 +213,53 @@
       "daily-notes:Heutige Notiz öffnen": false,
       "templates:Vorlage einfügen": false,
       "command-palette:Befehlspalette öffnen": false,
-      "bases:Neue Base erstellen": false
+      "bases:Neue Base erstellen": false,
+      "copilot:Open Copilot Chat": false
     }
   },
   "active": "0856e231c4c5c7fd",
   "lastOpenFiles": [
-    "attachments/Bildschirmfoto 2026-10-24 um 03.22.52.png",
+    "typst-ohm/src/templates/thesis.typ",
+    "typst-ohm/main.typ",
     "clean-othaw-0.3/template/main.typ",
-    "Project Documentation.md",
-    "attachments/Bildschirmfoto 2026-10-24 um 03.20.30.png",
-    "clean-othaw-0.3/template/glossary.typ",
-    "clean-othaw-0.3/template/anhang.typ",
-    "clean-othaw-0.3/template/assets/ts.svg",
-    "clean-othaw-0.3/template/assets/Anhang A.pdf",
-    "clean-othaw-0.3/docs/assumptions.md",
-    "clean-othaw-0.3/docs/design-explained.md",
-    "clean-othaw-0.3/docs/im-begin-chapter.png",
+    "typst-ohm/main.pdf",
+    "typst-ohm/typst.toml",
+    "typst-ohm/README.md",
+    "typst-ohm/LICENSE",
+    "typst-ohm/src/assets/ohm-omega.svg",
+    "typst-ohm/src/assets/ohm-logo.svg",
+    "typst-ohm/src/assets",
+    "typst-ohm/src/templates/_presentation.typ",
+    "typst-ohm/src/templates/event-sign.typ",
+    "typst-ohm/src/templates/presentation.typ",
+    "typst-ohm/src/templates/document.typ",
     "clean-othaw-0.3/docs/usability-issues.md",
-    "clean-othaw-0.3/check-attributes.typ",
-    "clean-othaw-0.3/abstract.typ",
-    "clean-othaw-0.3/template/sources.bib",
-    "clean-othaw-0.3/titlepage.typ",
-    "clean-othaw-0.3/typst.toml",
-    "clean-othaw-0.3/template/assets",
-    "clean-othaw-0.3/oth.svg",
+    "clean-othaw-0.3/docs/im-begin-chapter.png",
+    "clean-othaw-0.3/docs/design-explained.md",
+    "clean-othaw-0.3/docs/assumptions.md",
     "clean-othaw-0.3/README.md",
-    "attachments/Bildschirmfoto 2026-10-24 um 03.07.47.png",
+    "clean-othaw-0.3/oth.svg",
+    "Project Documentation.md",
+    "copilot/copilot-conversations/agent__Warum_wird_meine_vorschau_des_dokuments_nicht_angezeigt=@20261127_025742.md",
+    "copilot/skills/obsidian-bases/SKILL.md",
+    "copilot/skills/obsidian-bases/references/EXAMPLES.md",
+    "copilot/skills/obsidian-bases/references/FUNCTIONS_REFERENCE.md",
+    "copilot/skills/obsidian-markdown/SKILL.md",
+    "copilot/skills/obsidian-markdown/references/PROPERTIES.md",
+    "copilot/skills/obsidian-markdown/references/EMBEDS.md",
+    "copilot/skills/obsidian-markdown/references/CALLOUTS.md",
     "omd2typst-examples/templates/omd2typst-frontmatter.md",
+    "README.md",
     "Project Proposal.md",
+    "attachments/Bildschirmfoto 2026-10-24 um 03.22.52.png",
+    "attachments/Bildschirmfoto 2026-10-24 um 03.20.30.png",
+    "clean-othaw-0.3/template/assets/ts.svg",
+    "attachments/Bildschirmfoto 2026-10-24 um 03.07.47.png",
     "omd2typst-examples/templates/purple template test.md",
     "omd2typst-examples/input/input-en.md",
-    "README.md",
     "attachments/Bildschirmfoto 2026-10-24 um 02.24.41.png",
     "omd2typst-examples/input/input-de.md",
     "attachments/Bildschirmfoto 2026-10-24 um 01.34.44.png",
-    "attachments/Bildschirmfoto 2026-10-24 um 01.35.45.png",
-    "attachments/Bildschirmfoto 2026-10-24 um 01.36.19.png",
-    "attachments/Bildschirmfoto 2026-10-24 um 01.27.16.png",
     "omd2typst-examples/input/input-es.md",
     "omd2typst-examples/input/input-nl.md",
     "omd2typst-examples/input/input-fr.md"
