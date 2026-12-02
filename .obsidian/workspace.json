@@ -4,18 +4,20 @@
     "type": "split",
     "children": [
       {
-        "id": "a8047d1bb1658e8b",
+        "id": "4445bf9e6b58c082",
         "type": "tabs",
         "children": [
           {
-            "id": "0856e231c4c5c7fd",
+            "id": "6fdba9f8ab822cf3",
             "type": "leaf",
             "state": {
-              "type": "typst-source",
+              "type": "markdown",
               "state": {
-                "file": "typst-ohm/main.typ"
+                "file": "Pandoc-Ohm/Beispiel-Masterarbeit/main.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "file-type",
+              "icon": "lucide-file",
               "title": "main"
             }
           }
@@ -26,17 +28,15 @@
         "type": "tabs",
         "children": [
           {
-            "id": "bec8c1d071e06f93",
+            "id": "0856e231c4c5c7fd",
             "type": "leaf",
             "state": {
-              "type": "typst-preview",
+              "type": "pdf",
               "state": {
-                "vaultPath": "typst-ohm/main.typ",
-                "themeOverride": null,
-                "pinned": false
+                "file": "Pandoc-Ohm/Beispiel-Masterarbeit/main.pdf"
               },
-              "icon": "book-open",
-              "title": "Preview: main.typ"
+              "icon": "lucide-file-text",
+              "title": "main"
             }
           }
         ]
@@ -197,9 +197,21 @@
               "icon": "copilot-agent",
               "title": "Copilot Chat"
             }
+          },
+          {
+            "id": "9c76bb6e07fad415",
+            "type": "leaf",
+            "state": {
+              "type": "agent-client-chat-view",
+              "state": {
+                "initialAgentId": "claude-code-acp"
+              },
+              "icon": "bot-message-square",
+              "title": "Hier eine Unterhaltung aus der Webapp:\n\nIch wil..."
+            }
           }
         ],
-        "currentTab": 5
+        "currentTab": 6
       }
     ],
     "direction": "horizontal",
@@ -214,54 +226,56 @@
       "templates:Vorlage einfügen": false,
       "command-palette:Befehlspalette öffnen": false,
       "bases:Neue Base erstellen": false,
-      "copilot:Open Copilot Chat": false
+      "copilot:Open Copilot Chat": false,
+      "agent-client:Open agent client": false
     }
   },
-  "active": "0856e231c4c5c7fd",
+  "active": "6fdba9f8ab822cf3",
   "lastOpenFiles": [
-    "typst-ohm/src/templates/thesis.typ",
-    "typst-ohm/main.typ",
-    "clean-othaw-0.3/template/main.typ",
-    "typst-ohm/main.pdf",
-    "typst-ohm/typst.toml",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/main.pdf",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/main.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/main.tex",
+    "Project Documentation.md",
+    "Pandoc-Ohm/_pandoc/vorlagen/Ohm Abschlussarbeit.md",
+    "Pandoc-Ohm/_pandoc/vorlagen/Ohm Projektbericht.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/_t.pdf",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/_t.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Kapitel/Versuchsaufbau.md",
+    "Pandoc-Ohm/_pandoc/assets/ohm-eduArt-logo.png",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Kapitel/01 Einleitung.md",
+    "Pandoc-Ohm/_pandoc/assets/ohm-logo.pdf",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Bilder/ohm-logo.png",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Anhang/A Messdaten.md",
+    "Pandoc-Ohm/watch.sh",
+    "Pandoc-Ohm/_pandoc/vorlagen/Ohm Projektbericht.latex",
+    "Pandoc-Ohm/_pandoc/vorlagen/Ohm Abschlussarbeit.latex",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/literatur.bib",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Kapitel/02 Grundlagen.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Glossar.md",
+    "Pandoc-Ohm/README.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/_test-bericht.pdf",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/_test-bericht.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Kapitel/04 Fazit.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Kapitel/Auswertung.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Kapitel/Messprinzip.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Kurzfassung.md",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Anhang",
+    "Pandoc-Ohm/Beispiel-Masterarbeit/Bilder/ohm-omega.png",
+    "clean-othaw-0.3/oth.svg",
     "typst-ohm/README.md",
-    "typst-ohm/LICENSE",
     "typst-ohm/src/assets/ohm-omega.svg",
     "typst-ohm/src/assets/ohm-logo.svg",
-    "typst-ohm/src/assets",
-    "typst-ohm/src/templates/_presentation.typ",
-    "typst-ohm/src/templates/event-sign.typ",
-    "typst-ohm/src/templates/presentation.typ",
-    "typst-ohm/src/templates/document.typ",
     "clean-othaw-0.3/docs/usability-issues.md",
     "clean-othaw-0.3/docs/im-begin-chapter.png",
     "clean-othaw-0.3/docs/design-explained.md",
     "clean-othaw-0.3/docs/assumptions.md",
     "clean-othaw-0.3/README.md",
-    "clean-othaw-0.3/oth.svg",
-    "Project Documentation.md",
     "copilot/copilot-conversations/agent__Warum_wird_meine_vorschau_des_dokuments_nicht_angezeigt=@20261127_025742.md",
     "copilot/skills/obsidian-bases/SKILL.md",
     "copilot/skills/obsidian-bases/references/EXAMPLES.md",
     "copilot/skills/obsidian-bases/references/FUNCTIONS_REFERENCE.md",
-    "copilot/skills/obsidian-markdown/SKILL.md",
-    "copilot/skills/obsidian-markdown/references/PROPERTIES.md",
-    "copilot/skills/obsidian-markdown/references/EMBEDS.md",
-    "copilot/skills/obsidian-markdown/references/CALLOUTS.md",
-    "omd2typst-examples/templates/omd2typst-frontmatter.md",
-    "README.md",
-    "Project Proposal.md",
     "attachments/Bildschirmfoto 2026-10-24 um 03.22.52.png",
     "attachments/Bildschirmfoto 2026-10-24 um 03.20.30.png",
-    "clean-othaw-0.3/template/assets/ts.svg",
-    "attachments/Bildschirmfoto 2026-10-24 um 03.07.47.png",
-    "omd2typst-examples/templates/purple template test.md",
-    "omd2typst-examples/input/input-en.md",
-    "attachments/Bildschirmfoto 2026-10-24 um 02.24.41.png",
-    "omd2typst-examples/input/input-de.md",
-    "attachments/Bildschirmfoto 2026-10-24 um 01.34.44.png",
-    "omd2typst-examples/input/input-es.md",
-    "omd2typst-examples/input/input-nl.md",
-    "omd2typst-examples/input/input-fr.md"
+    "clean-othaw-0.3/template/assets/ts.svg"
   ]
 }

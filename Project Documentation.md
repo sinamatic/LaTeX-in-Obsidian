@@ -75,3 +75,38 @@ brew install tinymist
 
 
 ## Ohm Typst Template integrieren
+
+sieht schon ganz gut aus, aber zu viel komische Syntax statt markdown. Ich will rein Markdown.
+
+# Pandoc
+- Tool, das zwischen Markdown und Latex übersetzt: https://pandoc.org
+- Erweiterbar mit Lua, https://pandoc.org/lua-filters.html
+
+```
+brew install pandoc
+```
+
+- Optional für Obsidian: Community-Plugin **Shell commands**, damit der Export per Tastenkürzel läuft, Befehl:
+
+```
+"{{vault_path}}/Pandoc-Ohm/build.sh" "{{file_path:absolute}}"
+```
+
+- Optional für Literatur: Zotero + Better BibTeX (Auto-Export als `.bib`), Obsidian-Plugin **Citations**
+- Man muss im Terminal bauen, baut nicht automatisch beim speichern
+- Watcher eingebaut, einmalig starten, dann bauts beim speichern
+```
+cd Pandoc-Ohm
+./watch.sh Beispiel-Masterarbeit/main.md
+```
+
+
+## Bauen
+
+```
+sinasteinmueller@Sinas-MacBook-Pro-Black LaTeX-in-Obsidian % cd Pandoc-Ohm
+./watch.sh Beispiel-Masterarbeit/main.md
+
+```
+
+
