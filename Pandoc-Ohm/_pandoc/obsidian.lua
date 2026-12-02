@@ -6,6 +6,9 @@ Aufruf:  pandoc -f obsidian.lua main.md -o main.pdf   (oder über build.sh)
 Was er macht:
   * ![[Notiz]] / ![[Notiz#Abschnitt]]  → Inhalt wird eingebettet (rekursiv).
     Ebenso [[Notiz]], wenn der Link allein auf seiner Zeile steht.
+  * "## Titel [[Notiz]]" in einer Überschrift → Überschrift (Titel + Ebene) aus
+    der aktuellen Notiz, Inhalt aus [[Notiz]]; deren eigene "#"-Überschrift
+    entfällt. "## [[Notiz]]" übernimmt den Titel aus der Notiz.
     Die Überschriften der eingebetteten Notiz werden relativ zur letzten
     Überschrift vor der Einbettung verschoben:
         ## Grundlagen          (Ebene 2)
@@ -443,6 +446,15 @@ end
 
 local load_note -- forward
 
+-- Wikilink am Ende einer Überschrift: "# Einleitung [[Notiz]]"
+local function header_link(h)
+  local last = h.content[#h.content]
+  if last and last.t == 'Link' and last.classes:includes('wikilink')
+     and not is_image_target(last.target) then
+    return last
+  end
+end
+
 local function process_blocks(blocks, file, stack, meta)
   local curdir = path.directory(file)
   local notename = path.filename(file):gsub('%.md$', ''):lower()
@@ -498,6 +510,42 @@ local function process_blocks(blocks, file, stack, meta)
       -- "---" direkt vor einer Notiz-Einbettung: Gruppierung beenden,
       -- die folgende Notiz steht wieder auf oberster Ebene
       level = 0
+
+    elseif b.t == 'Header' and header_link(b) then
+      -- "## Titel [[Notiz]]": Überschrift aus main, Inhalt aus der Notiz
+      level = b.level
+      local link = header_link(b)
+      local title = List({ table.unpack(b.content, 1, #b.content - 1) })
+      while title[#title] and title[#title].t == 'Space' do title:remove() end
+      local name, section = link.target:match('^(.-)#(.*)$')
+      name = name or link.target
+      local p = resolve(name, curdir, true)
+      local child = List()
+      if not p then
+        warn('Notiz nicht gefunden: ' .. name)
+        child:insert(pandoc.Para({ pandoc.Strong({ pandoc.Str('[Fehlt: ' .. link.target .. ']') }) }))
+      elseif stack[p] then
+        warn('Zirkuläre Einbettung übersprungen: ' .. name)
+      else
+        child = load_note(p, stack, meta)
+        if section and section ~= '' then
+          child = extract_section(child, section) or List()
+        end
+      end
+      local delta = b.level
+      if child[1] and child[1].t == 'Header' and child[1].level == 1 then
+        -- eigene #-Überschrift der Notiz wird durch die aus main ersetzt
+        local h1 = child:remove(1)
+        if #title == 0 then title = h1.content end
+        if b.identifier == '' then b.identifier = h1.identifier end
+        delta = b.level - 1
+      end
+      if #title == 0 then title = List({ pandoc.Str(path.filename(name)) }) end
+      b.content = title
+      b.attributes['wl-note'] = notename
+      b.attributes['wl-embed'] = path.filename(name):gsub('%.md$', ''):lower()
+      out:insert(b)
+      out:extend(shift_headers(child, delta))
 
     elseif b.t == 'Header' then
       level = b.level
@@ -562,6 +610,11 @@ local function finalize(blocks)
         h.identifier = id
       end
       used[h.identifier] = true
+      local embed = h.attributes['wl-embed']
+      if embed then
+        by_note[embed] = by_note[embed] or h.identifier
+        h.attributes['wl-embed'] = nil
+      end
       local note = h.attributes['wl-note']
       if note then
         by_note[note] = by_note[note] or h.identifier

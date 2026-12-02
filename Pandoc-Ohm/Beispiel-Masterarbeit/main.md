@@ -1,6 +1,6 @@
 ---
 vorlage: "[[Ohm Abschlussarbeit]]"
-zweiseitig: true
+zweiseitig: false
 title: Messung von Widerständen mit Obsidian und Pandoc
 subtitle: Ein Beispiel für Pandoc-Ohm
 author: Sina Steinmüller
@@ -18,26 +18,29 @@ lot: true
 erklaerung: true
 ---
 
-%% Diese Notiz ist das Gerüst der Arbeit.
+%% Diese Notiz ist das Inhaltsverzeichnis der Arbeit.
    Titelseite, Kurzfassung und Verzeichnisse entstehen aus dem YAML-Kopf.
-   Jede eingebettete Notiz beginnt mit "#". Ihre Überschriften rutschen
-   automatisch eine Ebene unter die letzte Überschrift hier.
-   Eine Trennlinie --- vor einer Einbettung beendet die Gruppierung. %%
+   "## Titel [[Notiz]]"  → Überschrift (Titel + Ebene) von hier, Inhalt aus der Notiz.
+                           Die eigene "#"-Überschrift der Notiz entfällt,
+                           ihre "##" rutschen eine Ebene darunter.
+   "## [[Notiz]]"        → Titel kommt aus der Notiz.
+   "# Titel" ohne Link   → reine Gliederungsüberschrift. %%
 
+# Einleitungsidee 2 [[}1 MA - Einleitung]]
 
-[[01 Einleitung]]
-[[02 Grundlagen]]
+![[}1 MA - Einleitung]]
+
+# Grundlagen [[}1 MA - Grundlagen]]
 
 # Umsetzung
+## Versuchsaufbau [[Versuchsaufbau]]
+## Auswertung der Messung [[Auswertung]]
 
-[[Versuchsaufbau]]
-[[Auswertung]]
-
----
-[[04 Fazit]]
+# Fazit [[}1 MA -  Fazit]]
 
 <!-- literaturverzeichnis -->
 
 <!-- anhang -->
 
-[[A Messdaten]]
+# Messdaten [[A Messdaten]]
+

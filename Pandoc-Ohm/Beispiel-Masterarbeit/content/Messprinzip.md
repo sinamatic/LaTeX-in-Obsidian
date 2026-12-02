@@ -1,6 +1,6 @@
 # Messprinzip
 
-Diese Notiz steht für sich mit "#"-Überschriften. In [[02 Grundlagen]] ist sie unter
+Diese Notiz steht für sich mit "#"-Überschriften. In [[}1 MA - Grundlagen]] ist sie unter
 einer "##"-Überschrift eingebettet und wird deshalb zum Unterabschnitt dritter Ordnung.
 
 ## Vierleitertechnik

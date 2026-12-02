@@ -15,7 +15,7 @@ Pandoc-Ohm/
 └── Beispiel-Masterarbeit/      ← zum Kopieren
     ├── main.md                 ← Gerüst + Metadaten
     ├── Kurzfassung.md, Glossar.md, literatur.bib
-    ├── Kapitel/, Anhang/, Bilder/
+    ├── content/, figures/, supplements/
 ```
 
 ## Einrichten
@@ -62,6 +62,8 @@ zweiseitig: true               # Checkbox: doppelseitig, innen 1 cm extra für d
 | Was | In Obsidian schreibst du |
 |---|---|
 | Kapitel einbetten | `![[01 Einleitung]]` oder `[[01 Einleitung]]` allein auf einer Zeile (zeigt in Obsidian nur den Link, wie ein Inhaltsverzeichnis) |
+| Inhaltsverzeichnis in main | `## Titel [[Notiz]]` → Überschrift von hier, Inhalt aus der Notiz (deren `#` entfällt) |
+| … Titel aus der Notiz | `## [[Notiz]]` |
 | Nur einen Abschnitt | `![[Notiz#Abschnitt]]` |
 | Ebene der Einbettung | ergibt sich aus der letzten Überschrift davor |
 | Gruppierung beenden | `---` direkt vor der Einbettung |

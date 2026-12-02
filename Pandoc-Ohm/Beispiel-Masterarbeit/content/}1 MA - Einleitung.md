@@ -1,4 +1,4 @@
-# Einleitung
+# Einleitungsidee 1
 
 Georg Simon Ohm beschrieb 1827 den Zusammenhang zwischen Spannung und Strom [@ohm1827].
 Heute schreiben wir darüber in [[Glossar#Markdown]] und erzeugen ein [[Glossar#PDF]].
@@ -18,5 +18,5 @@ Pandoc übersetzt Markdown nach LaTeX [@pandoc2026], die Klasse kommt aus KOMA-S
 
 ## Aufbau der Arbeit
 
-[[02 Grundlagen]] erklärt die Theorie, [[Versuchsaufbau|der Versuchsaufbau]] beschreibt die Messung,
+[[}1 MA - Grundlagen]] erklärt die Theorie, [[Versuchsaufbau|der Versuchsaufbau]] beschreibt die Messung,
 und @sec:fazit fasst zusammen.

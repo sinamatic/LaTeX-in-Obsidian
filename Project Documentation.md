@@ -101,12 +101,31 @@ cd Pandoc-Ohm
 ```
 
 
-## Bauen
+## PDF Bauen beim Speichern
+
+Einmalig im Terminal ausführen, dann baut es beim speichern immer das PDF neu
 
 ```
-sinasteinmueller@Sinas-MacBook-Pro-Black LaTeX-in-Obsidian % cd Pandoc-Ohm
+cd Documents/11_MAPR/1_Open-Source_Software
+```
+
+```
 ./watch.sh Beispiel-Masterarbeit/main.md
-
 ```
 
+ 
+## Notizname ungleich Inhaltsverzeichnisbeschriftung
+- z.B. Notiztitel "}1 MA - Einleitung" und Kapitel selbst dann "Einleitung" - dann sieht man am Dateinamen was zur MA / Projekt gehört 
+- umgesetzt
 
+Regeln:
+```
+- ## Titel [[Notiz]]: Titel und Ebene kommen aus main, der Inhalt aus der Notiz.
+- Beginnt die Notiz mit einer eigenen #-Überschrift, wird diese durch die aus main ersetzt. Die ## der Notiz rutschen eine Ebene unter die main-Überschrift.
+- Eine Notiz ohne eigene Überschrift wird einfach als Text darunter eingefügt.
+- ## [[Notiz]] ohne Titel übernimmt den Titel aus der #-Überschrift der Notiz.
+- # Umsetzung ohne Link ist eine reine Gliederungsüberschrift.
+- Verweise: [[}1 MA Motivationsidee 32]] im Fließtext einer anderen Notiz zeigt auf die Überschrift aus main, im PDF also z. B. „Abschnitt 1.2“.
+- Eine fehlende Notiz erscheint im PDF als [Fehlt: …] und im Terminal als Warnung.
+- Die bisherigen Schreibweisen (![[Notiz]], [[Notiz]] allein auf einer Zeile) funktionieren weiterhin.
+```
