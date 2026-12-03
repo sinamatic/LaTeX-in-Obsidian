@@ -1,3 +1,9 @@
+# Design Integration
+
+(Anusha Kanagarasa)
+
+Im Rahmen des Moduls lag der Fokus nicht nur auf der kreativen Gestaltung des Projekts, sondern auch auf der Entwicklung einer umfassenden Marketingstrategie. Dazu gehörte die Erstellung eines kurzen Teaser-Videos, das die wichtigsten Aspekte des Projekts auf ansprechende Weise präsentiert. Ein sorgfältig erstelltes Drehbuch diente als Leitfaden für die Videoproduktion, um sicherzustellen, dass alle wesentlichen Inhalte klar und überzeugend vermittelt werden. Das Drehbuch für das [Teaser-Video](https://faubox.rrze.uni-erlangen.de/getlink/fiRL1DiZmdD7DsQrgofr74/) folgt im Anschluss.
+
 # Marketingstrategie
 
 **Ziele**

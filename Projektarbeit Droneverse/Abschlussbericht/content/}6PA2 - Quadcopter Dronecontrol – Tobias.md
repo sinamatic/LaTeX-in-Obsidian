@@ -1,3 +1,37 @@
+# Quadcopter Dronecontrol
+
+(Tobias Schwarz)
+
+Als weitere Option neben den Tello Drohnen kann man mithilfe des Quadcoptermoduls auch die Luftschiffe steuern. Im letzten Semester war die Steuerung eben jener nur per mitgelieferten Controller möglich, doch nun wurde die Steuerung des ESP mit in die Softwarearchitektur aufgenommen.
+Hierbei verlief die Implementierung parallel zu den Tello Drohnen, mit einem einzigen Unterschied in der Richtungsmethode und der Verwendung der „Telnetlib“-Bibliothek.
+Es werden hier per Telnet Verbindung die einzelnen Buchstaben bzw. Befehle an das Luftschiff gesendet. In folgenden Beispiel wird beim Befehl für „rechts“ der String „d“ versendet, bei „vorwärts“ ein „w“ – basierend auf der verbreiteten WASD-Steuerung für Tastatur ([[}6PA - Main#Keyboard Erkennung]]). Die Verarbeitung der empfangenen Befehle erfolgt auf dem ESP ([[}6PA2 - Quadcopter Dronecontrol – Tobias#ESP32-Versuche]]).
+
+```python
+def right(self):                
+        tn.write("d".encode('ascii') + b"\n") 
+        print("Quad: Right")
+
+    def forward(self):
+        tn.write("w".encode('ascii') + b"\n") 
+        print("Quad: Forward")
+```
+
+: Telnet Richtungsanweisung
+
+Die Telnet-Verbindung muss anfangs initialisiert werden. Dabei werden Host-Netzwerk und Port angegeben und damit ein Verbindungsversuch mit dem Telnet-Server auf dem ESP gestartet.
+
+```python
+import telnetlib
+
+HOST = "192.168.43.133" 
+PORT = 23  
+print("Connecting to Telnet server...")
+tn = telnetlib.Telnet(HOST, PORT) # Verbindung zum Telnet-Server herstellen
+if not telnetlib.Telnet: print("Telnet-Verbindung konnte nicht hergestellt werden.")
+```
+
+: Telnet Initialisierung
+
 # Quadcopter Hardware
 
 (Tobias Schwarz)
@@ -15,7 +49,7 @@ Es wurde daraufhin beschlossen, zunächst den originalen Controller als Steuerun
 
 ## Das Luftschiff
 
-| ![[_Projektbericht DroneVerse_2/figures/instapost_mediaEngierring.jpeg\|7cm]] |
+| ![[_attachments/droneverse_abschlussbericht/instapost_mediaEngierring.jpeg\|7cm]] |
 |---|
 | Luftschiff bei Zwischenpräsentationen |
 
@@ -139,7 +173,7 @@ Die Idee war es immer wenn eine Taste gedrückt wurde, soll diese und bei Loslas
 
 Zu Beginn wurde die Schaltung mit dem ESP32 auf einem Breadboard realisiert. Zunächst wurde anstatt der Motoren, die am Ende verbaut werden, nur mit kleinen roten LEDs gearbeitet. Diese werden direkt mit den GPIO-Pins verbunden und dienen somit als einfache optische Indikatoren, ob die gewünschten Pins geschallten werden oder nicht.
 
-Der Aufbau blieb einige Zeit bestehen, um die verschiedenen Code Versionen zu überprüfen und kleine Fehler, wie vertauschte IO Nummern, zu korrigieren. Nachdem alles funktionierte war der nächste Schritt den ESP nicht mehr per USB Kabel an den Laptop anzuschließen, um den Serial Monitor auszulesen, sondern per Akku. Es standen einige RC-Akkus zur Verfügung. Sie hatten alle eine Spannung von 3.7V aber verschiedene mAh (sie reichten von 160mAh bis 600mAh, was sehr das Gewicht beeinflusste). Die Akkus konnten ohne Probleme mit dem 3.3V durchgeschliffenen Anschluss und Ground des ESP Dev-Kits verbunden werden, da dieser einen eigenen Spannungsregler eingebaut hatte. Das hat zunächst ohne weitere Komplikationen funktioniert und damit konnte das Ganze eigenständig und ohne direkte Verbindung zum Laptop verwendet werden (im späteren Verlauf gab es dabei mit dem ESP WROOM Probleme; vgl. Kapitel [[}6PA2 - Quadcopter Hardware#Aussicht]]).
+Der Aufbau blieb einige Zeit bestehen, um die verschiedenen Code Versionen zu überprüfen und kleine Fehler, wie vertauschte IO Nummern, zu korrigieren. Nachdem alles funktionierte war der nächste Schritt den ESP nicht mehr per USB Kabel an den Laptop anzuschließen, um den Serial Monitor auszulesen, sondern per Akku. Es standen einige RC-Akkus zur Verfügung. Sie hatten alle eine Spannung von 3.7V aber verschiedene mAh (sie reichten von 160mAh bis 600mAh, was sehr das Gewicht beeinflusste). Die Akkus konnten ohne Probleme mit dem 3.3V durchgeschliffenen Anschluss und Ground des ESP Dev-Kits verbunden werden, da dieser einen eigenen Spannungsregler eingebaut hatte. Das hat zunächst ohne weitere Komplikationen funktioniert und damit konnte das Ganze eigenständig und ohne direkte Verbindung zum Laptop verwendet werden (im späteren Verlauf gab es dabei mit dem ESP WROOM Probleme; vgl. Kapitel [[}6PA2 - Quadcopter Dronecontrol – Tobias#Aussicht]]).
 
 Im nächsten Schritt wurden die Transistoren eingeführt. Diese agieren als Schalter und können bei einer geringen Spannung an der Basis einen größeren Stromkreis schließen. Der Plan war, dass die GPIO-Pins die Transistoren und am Ende dadurch die Motoren schalten. Nach anfänglichen logischen Schwierigkeiten konnten diese aber schnell eingebaut werden. Auch hier wurde zunächst mit den LEDs gearbeitet, um ein optisches Feedback der geschalteten Transistoren zu bekommen. Hier wurde daraufhin der zweite Akku eingeführt, da der Stromverbrauch durch die Motoren enorm angestiegen ist und man so die Flugdauer verlängern konnte.
 

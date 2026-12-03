@@ -1,5 +1,5 @@
 ---
-vorlage: "[[Ohm Thesis EN]]"
+vorlage: "[[Ohm EduArt Thesis EN]]"
 zweiseitig: false
 lang: en-US
 title: "EdukARt: A mixed-reality racing game for physical robot teleoperation"

@@ -949,6 +949,11 @@ local function shift_headers(blocks, delta)
   })
 end
 
+-- Überschriften vergleichen ohne Groß-/Kleinschreibung und Satzzeichen (auch ’ – …)
+local function secnorm(s)
+  return (nfc(s):lower():gsub('\226\128[\128-\191]', ''):gsub('\226\129[\128-\175]', ''):gsub('[%s%p]', ''))
+end
+
 -- Abschnitt "#Überschrift" aus einer Notiz herauslösen (inkl. Überschrift)
 local function extract_section(blocks, heading)
   local out, level = List(), nil
@@ -956,7 +961,7 @@ local function extract_section(blocks, heading)
     if level then
       if b.t == 'Header' and b.level <= level then break end
       out:insert(b)
-    elseif b.t == 'Header' and utils.stringify(b.content):lower() == heading:lower() then
+    elseif b.t == 'Header' and secnorm(utils.stringify(b.content)) == secnorm(heading) then
       level = b.level
       out:insert(b)
     end

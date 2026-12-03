@@ -1,8 +1,8 @@
-# Ohm Thesis EN
+# Ohm EduArt Thesis EN
 
 Englische Abschlussarbeit an der TH Nürnberg, übernommen aus `_Docu_EduK-AR-t/thesis.tex` und `cover.tex` (Bachelorarbeit EdukARt).
 
-- Auswahl in der Hauptnotiz: `vorlage: "[[Ohm Thesis EN]]"`
+- Auswahl in der Hauptnotiz: `vorlage: "[[Ohm EduArt Thesis EN]]"`
 - Checkbox `zweiseitig`: doppelseitig, Kapitel beginnen rechts, 0,8 cm Bindungsrand (`bindingoffset`)
 - Deckblatt-Felder: `title`, `art`, `author`, `email`, `matrikelnummer`, `semester`, `abgabedatum`, `fakultaet`, `erstgutachter`, `zweitgutachter`, `betreuer`, `unternehmen`, `logo`
 - Vorspann: `abstract` (+ `keywords`), `kurzfassung` (Kurzdarstellung), danach Inhaltsverzeichnis
@@ -16,7 +16,7 @@ Englische Abschlussarbeit an der TH Nürnberg, übernommen aus `_Docu_EduK-AR-t/
 
 ```latex
 $--
-$-- Ohm Thesis EN – nach thesis.tex / cover.tex der Bachelorarbeit EdukARt
+$-- Ohm EduArt Thesis EN – nach thesis.tex / cover.tex der Bachelorarbeit EdukARt
 $--
 $document-metadata.latex()$
 $passoptions.latex()$

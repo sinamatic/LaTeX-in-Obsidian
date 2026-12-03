@@ -6,7 +6,8 @@ In Obsidian schreibst du nur Markdown. Das Layout kommt beim Export aus einer Vo
 _templates/Pandoc/
 ├── Ohm Abschlussarbeit.md      ← eine Notiz = eine Vorlage (LaTeX im Codeblock)
 ├── Ohm Projektbericht.md
-├── Ohm Thesis EN.md            ← englisch, aus der LaTeX-Vorlage der BA EdukARt
+├── Ohm EduArt Thesis EN.md            ← englisch, aus der LaTeX-Vorlage der BA EdukARt
+├── Ohm Projektarbeit DE.md            ← deutsch, Deckblatt + Code-Stil der Projektberichte DroneVerse
 ├── build.sh                    ← Hauptnotiz → PDF
 ├── watch.sh                    ← baut bei jeder Änderung automatisch neu
 └── _pandoc/
@@ -130,7 +131,7 @@ Systems in which physical and virtual elements …
 ```
 Im Text: `[[Glossar#MR|MR]]` → `\gls`, `[[Glossar#Bluetooth beacon|Bluetooth beacons]]` (Plural) → `\glspl`, Großschreibung am Satzanfang → `\Gls`.
 
-**YAML-Felder** (Vorlage „Ohm Abschlussarbeit“): `title`, `subtitle`, `author`, `matrikelnummer`, `art`, `studiengang`, `fakultaet`, `erstgutachter`, `zweitgutachter`, `betreuer`, `date`, `ort`, `kurzfassung`, `abstract`, `danksagung`, `sperrvermerk` (Felder mit `"[[Notiz]]"` holen sich den Inhalt der Notiz), `glossar`, `bibliography`, `csl` (`ieee` (Standard), `ieee-gruppiert` (Mehrfachzitate als [4, 5, 6]), `din-1505-2`, `apa` oder Pfad zu einer eigenen .csl), `toc`, `toc-depth`, `lof`, `lot`, `erklaerung`, `zweiseitig`, `verzeichnisse-hinten`, `fontsize`, `linestretch`, `tabellenstil: linien` (Tabellen mit grauer Kopfzeile und Linien, nur „Ohm Thesis EN“).
+**YAML-Felder** (Vorlage „Ohm Abschlussarbeit“): `title`, `subtitle`, `author`, `matrikelnummer`, `art`, `studiengang`, `fakultaet`, `erstgutachter`, `zweitgutachter`, `betreuer`, `date`, `ort`, `kurzfassung`, `abstract`, `danksagung`, `sperrvermerk` (Felder mit `"[[Notiz]]"` holen sich den Inhalt der Notiz), `glossar`, `bibliography`, `csl` (`ieee` (Standard), `ieee-gruppiert` (Mehrfachzitate als [4, 5, 6]), `din-1505-2`, `apa` oder Pfad zu einer eigenen .csl), `toc`, `toc-depth`, `lof`, `lot`, `erklaerung`, `zweiseitig`, `verzeichnisse-hinten`, `fontsize`, `linestretch`, `tabellenstil: linien` (Tabellen mit grauer Kopfzeile und Linien, „Ohm EduArt Thesis EN“ und „Ohm Projektarbeit DE“).
 
 ## Neue Vorlage („Sina Info“ o. Ä.)
 

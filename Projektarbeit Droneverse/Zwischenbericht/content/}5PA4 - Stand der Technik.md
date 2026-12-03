@@ -1,3 +1,12 @@
+# Gestenerkennung
+
+(Sina Steinmüller)<br>
+Gestenerkennungstechnologie ist heutzutage ein stark erforschtes Themengebiet, das die Computer-Mensch-Interaktion verbessern soll. Aktuell verwendet wird die Gestenerkennung in vielen Bereichen wie beispielsweise der Virtual Reality [@droneunity], der Robotersteuerung [@gestureRobot], der Computer oder Tablet Steuerung und vielen anderen Bereichen [@GestenerkennungIntuitiv].
+
+Es gibt viele verschiedene Ansätze zur Entwicklung einer guten Gestenerkennung. Einer davon ist der Einsatz von hochwertigem, jedoch kostspieligem Equipment. Hierfür haben sich im Bereich der Kameras überwiegend Tiefenkameras etabliert [@depthcam], [@depthimage]. Beispiele hierfür sind die [Intel RealSense](https://www.intel.com/content/www/us/en/architecture-and-technology/realsense-overview.html) [@realsensecam] und die [Oak-D](https://www.link-to-oak-d.com) [@oakdcam]. Beide der Kameras ermöglichen eine genauere Erfassung von Bewegungen durch Tiefeninformationen. Während die Intel RealSense Kamera vor allem für verschiedene Anwendungen wie Robotik, Augmented Reality und 3-D-Scanning eingesetzt wird, ist die Oak-D Kamera eher für Entwickler von künstlicher Intelligenz und Robotik konzipiert.
+
+Abgesehen vom Einsatz verschiedener Kameramodelle ist auch die Entwicklung neuer, kostengünstigerer Sensoren [@gestenarmband] für die Gestenerkennung ein breit gefächertes Thema. Im Bezug auf die Gestensteuerung der Tellodrohne [@standdertechnikgestetello] wird deutlich, dass wir uns bereits ziemlich nah am Stand der Technik befinden, wie ein Paper zur Nutzung von Mediapipe und dem Versuch, 7 Gesten zu implementieren, obwohl das neuronale Netz nur für 6 Gesten ausgelegt ist [@mediapipegestures], zeigt. Es gibt hierfür jedoch noch sehr viel Luft nach oben im Bezug auf die genaue Art und Weise der Implementierung der Gestenerkennung. So ist beispielsweise auch die Erkennung der Region of Interest, abhängig von der Körpermitte, ein möglicher erforschenswerter Ansatz [@roigesture].
+
 # Drohnensteuerung
 
 (Maximilian Richter)<br>
