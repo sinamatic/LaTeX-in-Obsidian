@@ -22,34 +22,6 @@
             }
           },
           {
-            "id": "def4f5ccb528f7d8",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Bachelorarbeit EdukARt/content/}BA4 - Virtual Game Elements.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "}BA4 - Virtual Game Elements"
-            }
-          },
-          {
-            "id": "72d8efba91c27687",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Bachelorarbeit EdukARt/content/}BA3 - Robot Eduard as the Physical Platform.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "}BA3 - Robot Eduard as the Physical Platform"
-            }
-          },
-          {
             "id": "c822ca0fdd92db07",
             "type": "leaf",
             "state": {
@@ -69,16 +41,16 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "_templates/Pandoc/Ohm Thesis EN.md",
+                "file": "Bachelorarbeit EdukARt/content/}BA4 - Virtual Game Elements.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Ohm Thesis EN"
+              "title": "}BA4 - Virtual Game Elements"
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       },
       {
         "id": "6b2197aac69198b9",
@@ -316,12 +288,42 @@
       "agent-client:Open agent client": false
     }
   },
-  "active": "a63c4601d68f8ee8",
+  "active": "f44edd5bad259876",
   "lastOpenFiles": [
+    "Bachelorarbeit EdukARt/}BA - Main.pdf",
+    "Neuer Ordner",
+    "_Projektbericht DroneVerse_2/listings/example.py",
+    "_Projektbericht DroneVerse_2/figures/user_interface.png",
+    "_Projektbericht DroneVerse_2/figures/putty_screenshot.png",
+    "_Projektbericht DroneVerse_2/figures/ohm-logo.png",
+    "_Projektbericht DroneVerse_2/figures/logo.png",
+    "_Projektbericht DroneVerse_2/figures/instapost_mediaEngierring.jpeg",
+    "_Projektbericht DroneVerse_2/figures/gestures_up.jpeg",
+    "_Projektbericht DroneVerse_2/figures/gestures_right.jpeg",
+    "_Projektbericht DroneVerse_2/figures/gestures_left.jpeg",
+    "_Projektbericht DroneVerse_2/figures/gestures_forward.jpeg",
+    "_Projektbericht DroneVerse_2/figures/gestures_down.jpeg",
+    "_Projektbericht DroneVerse_2/content/Erklaerung.tex",
+    "_Projektbericht DroneVerse_2/content/6_Zusammenfassung2.tex",
+    "_Projektbericht DroneVerse_2/content/4_Corporate Identity.tex",
+    "_Projektbericht DroneVerse_2/content/3_Design Integration.tex",
+    "_Projektbericht DroneVerse_2/content/3.6_Präsentation.tex",
+    "_Projektbericht DroneVerse_2/content/3.3_Werbematerial.tex",
+    "_Projektbericht DroneVerse_2/content/3.2_Drehbuch.tex",
+    "_Projektbericht DroneVerse_2/content/2_Projektbeschreibung.tex",
+    "_Projektbericht DroneVerse_2/README.md",
+    "_Projektbericht DroneVerse/thesis-template/README.md",
+    "Projektbericht DroneVerse_2/README.md",
+    "Projektbericht DroneVerse/thesis-template/README.md",
+    "Bachelorarbeit EdukARt/content/}BA7 - Future Work.md",
+    "Bachelorarbeit EdukARt/content/}BA6 - Conclusion.md",
+    "Bachelorarbeit EdukARt/content/}BA5 - Results and Discussion.md",
     "Bachelorarbeit EdukARt/content/}BA4 - Virtual Game Elements.md",
+    "_templates/Pandoc Style Vorlagen.md",
+    "_templates/Pandoc/Ohm Thesis EN.md",
+    "Project Documentation.md",
     "Bachelorarbeit EdukARt/content/}BA4 - Start Game.md",
     "Bachelorarbeit EdukARt/content/}BA4 - Robot Remote.md",
-    "Bachelorarbeit EdukARt/}BA - Main.pdf",
     "Bachelorarbeit EdukARt/}BA - Main.md",
     "Bachelorarbeit EdukARt/content/}BA4 - Courses.md",
     "Bachelorarbeit EdukARt/content/}BA4 - Integrating Virtual Game Elements into the Physical Environment.md",
@@ -333,35 +335,6 @@
     "Bachelorarbeit EdukARt/content/}BA4 - Game Concept and Scope of the Prototype.md",
     "Bachelorarbeit EdukARt/content/}BA3 - Robot Eduard as the Physical Platform.md",
     "Bachelorarbeit EdukARt/content/}BA2 - Mixed Reality Games with Physical Robots.md",
-    "Project Documentation.md",
-    "Bachelorarbeit EdukARt/}BA - Main.tex",
-    "_templates/Pandoc Style Vorlagen.md",
-    "Bachelorarbeit EdukARt/content/}BA3 - Mobile Mixed Reality Technologies.md",
-    "Plugin Tests/Pandoc-Ohm/Beispiel-Masterarbeit/main.md",
-    "Bachelorarbeit EdukARt/content/}BA0 - Abstract.md",
-    "Bachelorarbeit EdukARt/}BA-bib.bib",
-    "Bachelorarbeit EdukARt/content/}BA1 - Introduction.md",
-    "Bachelorarbeit EdukARt/content/}BA2 - Mixed Reality in Games and Entertainment.md",
-    "Bachelorarbeit EdukARt/content/}BA2 - Robotics Foundations and Simulation.md",
-    "Bachelorarbeit EdukARt/content/}BA0 - Kurzdarstellung.md",
-    "Bachelorarbeit EdukARt/}BA - Glossary.md",
-    "Bachelorarbeit EdukARt/content/{BA - Kurzdarstellung.md",
-    "_templates/Pandoc/_pandoc/csl/ieee-gruppiert.csl",
-    "Bachelorarbeit EdukARt/content/refs.bib",
-    "Bachelorarbeit EdukARt/content",
-    "_templates/Pandoc/_pandoc/csl/ieee.csl",
-    "_templates/Pandoc/_pandoc/csl/din-1505-2.csl",
-    "_templates/Pandoc/_pandoc/csl/apa.csl",
-    "_templates/Pandoc/_pandoc/assets/ohm-eduArt-logo.png",
-    "_templates/Pandoc/_pandoc/obsidian.lua",
-    "_attachments/ba_figures/implementation/strecke-zeichnen2.PNG",
-    "_attachments/ba_figures/implementation/strecke-zeichnen1.PNG",
-    "_attachments/ba_figures/implementation/lidar-mesh-eduart.png",
-    "_attachments/ba_figures/implementation/itembox_realityComposer.png",
-    "_attachments/ba_figures/implementation/itembox_fusion.png",
-    "_attachments/ba_figures/implementation/itembox_blender.png",
-    "_attachments/ba_figures/implementation/iphone_item_water2.png",
-    "_attachments/ba_figures/implementation/iphone_item_water.png",
-    "_attachments/ba_figures/implementation/iphone_item_stone2.png"
+    "Bachelorarbeit EdukARt/content/}BA3 - Mobile Mixed Reality Technologies.md"
   ]
 }

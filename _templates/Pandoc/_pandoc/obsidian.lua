@@ -368,12 +368,30 @@ local inline_filter = {
 
   Inlines = function(inlines)
     -- "Figure @fig:x" → "Figure~\ref{fig:x}" (Wort steht schon da → nur Nummer)
-    for k = 3, #inlines do
+    local function is_cref(x) return x and x.t == 'RawInline' and x.text:match('^\\[cC]ref{') end
+    local function to_ref(x) x.text = x.text:gsub('^\\[cC]ref', '\\ref') end
+    local k = 3
+    while k <= #inlines do
       local r, sp, w = inlines[k], inlines[k - 1], inlines[k - 2]
-      if r.t == 'RawInline' and r.text:match('^\\[cC]ref{') and sp.t == 'Space'
-         and w.t == 'Str' and REF_WORDS[(w.text:gsub('^%(', ''))] then
-        r.text = r.text:gsub('^\\[cC]ref', '\\ref')
+      if is_cref(r) and sp.t == 'Space' and w.t == 'Str' and REF_WORDS[(w.text:gsub('^%(', ''))] then
+        to_ref(r)
         inlines[k - 1] = rawi('~')
+        -- Folgeverweise: "@a–@b", "@a, @b", "@a and @b" → ebenfalls nur Nummer
+        local j = k + 1
+        while true do
+          local a1, a2, a3, a4 = inlines[j], inlines[j + 1], inlines[j + 2], inlines[j + 3]
+          if a1 and a1.t == 'Str' and (a1.text == '–' or a1.text == '-' or a1.text == '—') and is_cref(a2) then
+            to_ref(a2); j = j + 2
+          elseif a1 and a1.t == 'Str' and a1.text == ',' and a2 and a2.t == 'Space' and is_cref(a3) then
+            to_ref(a3); j = j + 3
+          elseif a1 and a1.t == 'Space' and a2 and a2.t == 'Str' and (a2.text == 'and' or a2.text == 'und' or a2.text == 'or' or a2.text == 'oder')
+              and a3 and a3.t == 'Space' and is_cref(a4) then
+            to_ref(a4); j = j + 4
+          else break end
+        end
+        k = j
+      else
+        k = k + 1
       end
     end
     -- $$ … $$ {#eq:label}
@@ -647,6 +665,19 @@ local function caption_inlines(cap, label)
   return out
 end
 
+-- "Beschriftung {#fig:eigenes-label}" → Beschriftung ohne Attribut + Label
+-- (nötig, wenn dasselbe Bild mehrmals vorkommt)
+local function split_label(cap)
+  local inl = List({ table.unpack(cap) })
+  while inl[#inl] and (inl[#inl].t == 'Space' or inl[#inl].t == 'SoftBreak') do inl:remove(#inl) end
+  local last = inl[#inl]
+  local id = last and last.t == 'Str' and last.text:match('^{#([^}%s]+)}$')
+  if not id then return cap, nil end
+  inl:remove(#inl)
+  while inl[#inl] and inl[#inl].t == 'Space' do inl:remove(#inl) end
+  return inl, id
+end
+
 local table_tabularx -- weiter unten definiert
 
 local function figure_table(tbl, curdir, nexttable)
@@ -654,7 +685,13 @@ local function figure_table(tbl, curdir, nexttable)
   local body = tbl.bodies[1] and tbl.bodies[1].body or {}
   if #body > 1 then warn('Abbildungs-Tabelle: nur die erste Zeile unter den Bildern wird verwendet') end
   local second = body[1] and body[1].cells or {}
-  local function below(i) return second[i] and plain_inlines(second[i]) or List() end
+  local labels = {}
+  local function below(i)
+    if not second[i] then return List() end
+    local cap, id = split_label(plain_inlines(second[i]))
+    labels[i] = id
+    return cap
+  end
   local function empty(i) return #trimmed(below(i)) == 0 end
   local consumed = false
 
@@ -666,7 +703,7 @@ local function figure_table(tbl, curdir, nexttable)
     if #c.opts > 0 or utils.stringify(below(1)):match('^%s*%[.*%]%s*$') then
       local inl = List({ rawi('\\begin{figure}\n\\centering\n' .. includegraphics(c, curdir,
         c.colw and string.format('%.3f\\linewidth', c.colw) or '\\linewidth') .. '\n') })
-      if not empty(1) then inl:extend(caption_inlines(below(1), fig_id(c.img.src))) end
+      if not empty(1) then inl:extend(caption_inlines(below(1), labels[1] or fig_id(c.img.src))) end
       inl:insert(rawi('\n\\end{figure}'))
       return { pandoc.Plain(inl) }, false
     end
@@ -674,7 +711,8 @@ local function figure_table(tbl, curdir, nexttable)
     if c.imgw then im.attributes.width = c.imgw
     elseif c.colw then im.attributes.width = string.format('%d%%', math.floor(c.colw * 100 + 0.5)) end
     if empty(1) then return { pandoc.Para({ im }) }, false end
-    return { pandoc.Figure({ pandoc.Plain({ im }) }, { pandoc.Plain(below(1)) }, pandoc.Attr(fig_id(c.img.src))) }, false
+    local cap = below(1)
+    return { pandoc.Figure({ pandoc.Plain({ im }) }, { pandoc.Plain(cap) }, pandoc.Attr(labels[1] or fig_id(c.img.src))) }, false
   end
 
   -- Spaltenbreiten: angegebene fest, Rest teilt sich 94 % der Textbreite
@@ -691,7 +729,8 @@ local function figure_table(tbl, curdir, nexttable)
     if c.img and empty(i) and last and last.kind == 'img' and last.caption then
       table.insert(last.imgs, c); last.w = last.w + c.w
     elseif c.img then
-      table.insert(units, { kind = 'img', imgs = { c }, w = c.w, caption = not empty(i) and below(i) or nil })
+      table.insert(units, { kind = 'img', imgs = { c }, w = c.w, caption = not empty(i) and below(i) or nil,
+        label = labels[i] })
     elseif empty(i) and nexttable and not consumed then
       consumed = true; has_table = true
       table.insert(units, { kind = 'table', w = c.w, tbl = nexttable })
@@ -730,17 +769,40 @@ local function figure_table(tbl, curdir, nexttable)
 
   local top = has_text or has_table
   local inl = List({ rawi('\\begin{figure}' .. (top and '[H]' or '[ht]') .. '\n\\centering\n') })
+  local nrows = 0
+  if has_table then
+    -- Tabelle neben Bildern auf Bildhöhe strecken: Bilder und Tabelle messen,
+    -- fehlende Höhe gleichmäßig auf die Tabellenzeilen verteilen
+    for _, u in ipairs(units) do
+      if u.kind == 'table' then for _, bd in ipairs(u.tbl.bodies) do nrows = nrows + #bd.body end end
+    end
+    inl:insert(rawi('\\ifdefined\\obsfigbox\\else\\newsavebox{\\obsfigbox}\\newsavebox{\\obstabbox}'
+      .. '\\newlength{\\obspad}\\newlength{\\obsfigh}\\fi\n\\setlength{\\obsfigh}{0pt}\n'))
+    for _, u in ipairs(units) do
+      if u.kind == 'img' then
+        inl:insert(rawi('\\begin{lrbox}{\\obsfigbox}' .. mp(u.w, true) .. '\n' .. images(u) .. '\\end{minipage}\\end{lrbox}'
+          .. '\\ifdim\\dimexpr\\ht\\obsfigbox+\\dp\\obsfigbox\\relax>\\obsfigh'
+          .. '\\setlength{\\obsfigh}{\\dimexpr\\ht\\obsfigbox+\\dp\\obsfigbox\\relax}\\fi\n'))
+      elseif u.kind == 'table' then
+        inl:insert(rawi('\\begin{lrbox}{\\obstabbox}' .. mp(u.w, true) .. '\n'))
+        inl:insert(table_tabularx(u.tbl))
+        inl:insert(rawi('\n\\end{minipage}\\end{lrbox}\n'))
+      end
+    end
+    inl:insert(rawi('\\setlength{\\obspad}{\\dimexpr(\\obsfigh-\\ht\\obstabbox-\\dp\\obstabbox)/'
+      .. math.max(nrows, 1) .. '\\relax}\\ifdim\\obspad<0pt\\setlength{\\obspad}{0pt}\\fi\n'))
+  end
   for n, u in ipairs(units) do
     if n > 1 then inl:insert(rawi('\\hfill\n')) end
     if u.kind == 'img' then
       inl:insert(rawi(mp(u.w, top) .. (has_table and '' or '\\centering') .. '\n' .. images(u)))
       if u.caption and not has_table then
-        inl:extend(caption_inlines(u.caption, fig_id(u.imgs[1].img.src)))
+        inl:extend(caption_inlines(u.caption, u.label or fig_id(u.imgs[1].img.src)))
       end
       inl:insert(rawi('\n\\end{minipage}'))
     elseif u.kind == 'table' then
       inl:insert(rawi(mp(u.w, true) .. '\n'))
-      inl:insert(table_tabularx(u.tbl))
+      inl:insert(table_tabularx(u.tbl, '\\obspad'))
       inl:insert(rawi('\n\\end{minipage}'))
     else
       inl:insert(rawi(mp(u.w, true) .. TEXTSTYLE))
@@ -750,16 +812,18 @@ local function figure_table(tbl, curdir, nexttable)
   end
   if has_table then
     -- zweite Zeile: Beschriftungen auf gleicher Höhe
-    inl:insert(rawi('\n\n\\par\\noindent\n'))
+    inl:insert(rawi('\n\n\\par\\noindent\n\\captionsetup{position=bottom,format=hang,justification=raggedright,'
+      .. 'singlelinecheck=false,labelfont=it}\n'))
     for n, u in ipairs(units) do
       if n > 1 then inl:insert(rawi('\\hfill\n')) end
       inl:insert(rawi(mp(u.w, true)))
       if u.kind == 'img' and u.caption then
-        inl:extend(caption_inlines(u.caption, fig_id(u.imgs[1].img.src)))
+        inl:extend(caption_inlines(u.caption, u.label or fig_id(u.imgs[1].img.src)))
       elseif u.kind == 'table' then
         local cap = List()
         for _, cb in ipairs(u.tbl.caption.long) do if cb.content then cap:extend(cb.content) end end
-        inl:insert(rawi('\\captionof{table}{'))
+        -- KOMA "captions=tableheading": Abstand steht sonst unter statt über der Beschriftung
+        inl:insert(rawi('\\vspace{\\abovecaptionskip}\\captionof{table}{'))
         inl:extend(cap)
         inl:insert(rawi('}' .. (u.tbl.identifier ~= '' and ('\\label{' .. u.tbl.identifier .. '}') or '')))
       end
@@ -796,12 +860,15 @@ local function cell_inlines(cell)
   })
 end
 
-local function row_inlines(row, header)
+local function row_inlines(row, header, gap)
   local inl = List()
   for i, cell in ipairs(row.cells) do
     if i > 1 then inl:insert(rawi(' & ')) end
     if header then inl:insert(rawi(i == 1 and '\\normalfont\\bfseries ' or '\\bfseries ')) end
     inl:extend(cell_inlines(cell))
+    -- zusätzlicher Abstand unter jeder Zelle (wirkt auch bei mehrzeiligen Zellen)
+    -- (+ Zeilen-Strut, den die Zelle ohnehin schon hat)
+    if gap then inl:insert(rawi('\\rule[-\\dimexpr' .. gap .. '+\\arraystretch\\dp\\strutbox\\relax]{0pt}{0pt}')) end
   end
   inl:insert(rawi(' \\\\\n\\hline\n'))
   return inl
@@ -853,14 +920,14 @@ local function table_lines(tbl)
 end
 
 -- Tabelle in einer Abbildungs-Spalte (ohne Beschriftung, die kommt per \captionof)
-table_tabularx = function(tbl)
+table_tabularx = function(tbl, gap)
   local inl = List({ rawi('\\obstabstart\n\\begin{tabularx}{\\linewidth}{' .. table_spec(tbl, '\\linewidth', 0.28) .. '}\n') })
   for _, r in ipairs(tbl.head.rows) do
     inl:insert(rawi('\\obstabhead\n'))
     inl:extend(row_inlines(r, true))
   end
   for _, body in ipairs(tbl.bodies) do
-    for _, r in ipairs(body.body) do inl:extend(row_inlines(r, false)) end
+    for _, r in ipairs(body.body) do inl:extend(row_inlines(r, false, gap)) end
   end
   inl:insert(rawi('\\end{tabularx}\n\\obstabend'))
   return pandoc.Span(inl)
@@ -1202,7 +1269,8 @@ end
 -- Überschriften vergleichen ohne Groß-/Kleinschreibung und Satzzeichen
 -- (Obsidian lässt z. B. ":" in Überschrift-Links weg)
 local function hkey(s)
-  return (nfc(s):lower():gsub('[%s%p]', ''))
+  -- auch typografische Zeichen (’ “ ” – — …, U+2010–U+206F) ignorieren
+  return (nfc(s):lower():gsub('\226\128[\128-\191]', ''):gsub('\226\129[\128-\175]', ''):gsub('[%s%p]', ''))
 end
 
 local function finalize(blocks)

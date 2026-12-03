@@ -107,7 +107,7 @@ $hypersetup.latex()$
 
 % ---------------------------------------------------------------- Glossar
 $if(glossar-definitionen)$
-\usepackage[acronym,toc,nonumberlist,nopostdot,nogroupskip]{glossaries}
+\usepackage[$if(hat-akronyme)$acronym,$endif$toc,nonumberlist,nopostdot,nogroupskip]{glossaries}
 \setacronymstyle{long-short}
 \makenoidxglossaries
 $glossar-definitionen$

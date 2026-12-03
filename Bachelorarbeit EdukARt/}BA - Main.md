@@ -75,6 +75,12 @@ This Chapter presents the game concept and derives the functional, software, and
 ### Virtual Game Elements: Creation and Interaction [[}BA4 - Virtual Game Elements]]
 ### Start Game: Running a Race [[}BA4 - Start Game]]
 
+# Results and Discussion [[}BA5 - Results and Discussion]]
+
+# Conclusion [[}BA6 - Conclusion]]
+
+# Future Work [[}BA7 - Future Work]]
+
 <!-- backmatter -->
 <!-- abbildungsverzeichnis -->
 <!-- tabellenverzeichnis -->

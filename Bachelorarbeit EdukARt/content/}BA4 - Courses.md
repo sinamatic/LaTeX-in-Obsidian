@@ -4,7 +4,7 @@ Building on the robot-control functions described above, a spatial game environm
 
 As discussed in [[}BA3 - Mobile Mixed Reality Technologies#Native iOS Development|Native iOS Development]], the LiDAR scanner integrated into the available iPhone 13 Pro was an initial technical argument for focusing on Apple devices. Development therefore explored ARKit's capabilities for capturing the environment using this sensor. The initial approach was to derive a map from the detected physical surfaces and use it as a basis for placing virtual game elements.
 
-The following sections explain the practical limitations encountered and the approaches explored to address them, leading to the development of a dedicated coordinate system as the spatial foundation of the game. From Section @subsubsec:scan-environment onward, the description follows the application's menu areas, explaining how users record a map, draw a race track and place items and obstacles.
+The following sections explain the practical limitations encountered and the approaches explored to address them, leading to the development of a dedicated coordinate system as the spatial foundation of the game. From [[}BA4 - Courses#Scanning AprilTags to Create a Map]] onward, the description follows the application's menu areas, explaining how users record a map, draw a race track and place items and obstacles.
 
 ## LiDAR-Based Mapping and ARKit's Coordinate System
 
@@ -216,7 +216,7 @@ die minimap sollte insgesamt mehrere funktionen erfüllen. Beim erstellen der ka
 
 für die erstellung der karte wurden also auf basis von immer mindestens 2 sichtbaren und weniger als 3m vonreinadner entfernten apriltags die positionen und abstände zueinander ermittelt und gespeichert. dies wurde dann im nächsten schritt als eine feste karte gespeichert, die nicht mehr verändert werden kann. neue apriltag kartten können nur durch einen erneuten scan geändert werden. diese fix gespeicherte karte wurde dann als basis verwendet, um die strecke und die items zu integrieren - dazu mehr im nächsten kapitel.
 %%
-%% Selecting `Next: Add Items` continues to the placement of interactive game elements on the map, which are described in the next Section @subsec:items-and-obstacles. The responsibilities for track input, processing, and spatial representation are divided between the components listed in Table @tbl:track-creation-components. %%
+%% Selecting `Next: Add Items` continues to the placement of interactive game elements on the map, which are described in the next [[}BA - Main#Virtual Game Elements: Creation and Interaction]]. The responsibilities for track input, processing, and spatial representation are divided between the components listed in Table @tbl:track-creation-components. %%
 
 ## Add Items and Obstacles: Placing Game Elements
 

@@ -106,6 +106,16 @@ Darunter das Inhaltsverzeichnis mit `# Titel [[Notiz]]`. Die Notizen, Bilder und
 - Zeile darunter: Beschriftung (leer = ohne Nummer) bzw. der Text der Textspalte (`<br>` Zeilenumbruch, `<br><br>` Absatz).
 - 1, 2, 3 … Spalten. Label je Bild: `fig:<dateiname>`. Nur Bilder → unten bündig; mit Text → oben bündig, Abbildung bleibt an Ort und Stelle.
 - In Obsidian-Tabellen das `|` im Link immer als `\|` schreiben.
+- **Gemeinsame Beschriftung:** leere Beschriftungszelle direkt rechts neben einer ausgefüllten → die Bilder teilen sich diese Beschriftung (eine Nummer).
+- **Nur Nummer:** Beschriftung in eckigen Klammern `[Text]` → unter dem Bild nur „Fig. 4.3“, „Text“ steht im Abbildungsverzeichnis.
+- **Tabelle neben Bildern:** leere Textspalte (Kopfzeile nur Breite, Zelle darunter leer) und direkt danach eine normale Tabelle mit `: Beschriftung {#tbl:…}` → die Tabelle steht in dieser Spalte, wird automatisch auf Bildhöhe gestreckt, beide Beschriftungen auf einer Linie.
+- Weitere Bildoptionen: `\|trim=45 0 45 0,clip` (wird an `\includegraphics` weitergegeben).
+
+**Tabellen** (`tabellenstil: linien`): Die Bindestriche der Trennzeile bestimmen die Spaltenbreiten (letzte Spalte füllt den Rest). `{#tbl:… .upright}` = erste Spalte nicht kursiv.
+
+**Code-Listings** (`codestil: listings`): Codeblock mit Sprache, darunter wie bei Tabellen `: Beschriftung {#lst:name}`; Verweis mit `Listing @lst:name`.
+
+**Verweise mit eigenem Wort:** `Figure @fig:a`, `Figs. @fig:a–@fig:b`, `Tables @tbl:a and @tbl:b` → nur Nummern, das Wort steht schon da. Auf Abschnitte verweist man mit `[[Notiz#Überschrift]]` (→ „Section 4.3.1“).
 
 **Glossar-Notiz:** Jede Überschrift ist ein Eintrag. Ist die erste Zeile darunter komplett *kursiv*, wird daraus eine Abkürzung (Abkürzungsverzeichnis, beim ersten Vorkommen „Langform (KURZ)“). Sonst ist es ein Glossarbegriff. Im PDF erscheinen nur Einträge, die im Text vorkommen.
 

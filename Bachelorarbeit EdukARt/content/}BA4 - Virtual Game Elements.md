@@ -119,7 +119,7 @@ Figure @fig:iphone-item-eier shows the egg and egg cup representations in the ga
 | Interaction radius | 10 cm for both objects |
 | Lighting | Duration: 0.55 s (Egg), 1.5 s (Egg Cup)<br> Mode: Fast blinking<br> Color: Green |
 | Effect | Egg: Collected and transported by Eduard<br> Egg Cup: Receives the carried eggs |
-| Impact | Successful egg delivery restores normal gameplay speed to $80%$; can be repeated |
+| Impact | Successful egg delivery restores normal gameplay speed to $80\%$; can be repeated |
 
 : Properties of eggs and egg cup {#tbl:item-egg-and-egg-cup-properties}
 
