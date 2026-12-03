@@ -131,4 +131,8 @@ Regeln:
 ```
 
 ## BA nun integrieren Kapitelweise
-- 
+- Fußnoten klappt einwandfrei
+- Tabellen auch
+- Zitate und Querverweise auch super 
+- Bilder sind noch Problematisch, sehen in Markdown vollflächig aus - nicht so toll. Tabelle?
+

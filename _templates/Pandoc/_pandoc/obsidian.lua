@@ -71,6 +71,13 @@ local CALLOUT_HIDDEN = {
 }
 
 local CROSSREF_PREFIX = { fig = true, tbl = true, sec = true, eq = true, lst = true }
+-- Steht eines dieser Wörter vor @fig:…, wird nur die Nummer gesetzt
+local REF_WORDS = {}
+for w in ([[Figure Figures Fig. Figs. Table Tables Tab. Section Sections Chapter Chapters
+  Equation Equation Eq. Listing Listings Appendix Abbildung Abbildungen Abb. Tabelle
+  Tabellen Tab. Abschnitt Abschnitte Kapitel Gleichung Gleichungen Anhang]]):gmatch('%S+') do
+  REF_WORDS[w] = true
+end
 
 ------------------------------------------------------------------------
 -- Hilfsfunktionen
@@ -118,6 +125,13 @@ local function rawi(s) return pandoc.RawInline('latex', s) end
 -- Vault-Index: Notizen und Anhänge per Namen finden (wie Obsidian)
 ------------------------------------------------------------------------
 
+-- macOS speichert Umlaute in Dateinamen zerlegt (NFD: "a" + U+0308),
+-- im Text stehen sie meist zusammengesetzt (NFC: "ä") → vereinheitlichen
+local NFC = { a = 'ä', o = 'ö', u = 'ü', A = 'Ä', O = 'Ö', U = 'Ü' }
+local function nfc(s)
+  return (s:gsub('([aouAOU])\204\136', NFC))
+end
+
 local VAULT, MAINDIR, MAINNAME
 local INDEX = {}      -- kleingeschriebener Dateiname → Liste voller Pfade
 
@@ -142,7 +156,7 @@ local function index_dir(dir)
       if dir_exists(full) then
         index_dir(full)
       else
-        local key = name:lower()
+        local key = nfc(name):lower()
         INDEX[key] = INDEX[key] or {}
         table.insert(INDEX[key], full)
       end
@@ -161,6 +175,7 @@ local function resolve(name, curdir, as_note)
   -- relativer Pfad, der direkt existiert
   local direct = path.normalize(path.join({ curdir, name }))
   if file_exists(direct) then return direct end
+  name = nfc(name)
   local cands = INDEX[path.filename(name):lower()]
   if not cands then return nil end
   if name:find('/') then
@@ -215,7 +230,7 @@ end
 -- Glossar
 ------------------------------------------------------------------------
 
-local GLOSSARY = { note = nil, keys = {}, defs = {}, has_gls = false, has_acr = false }
+local GLOSSARY = { note = nil, keys = {}, plural = {}, defs = {}, has_gls = false, has_acr = false }
 
 local function load_glossary(file)
   local doc = pandoc.read(strip_comments(read_file(file)), FORMAT)
@@ -239,14 +254,39 @@ local function load_glossary(file)
       short, long = term, utils.stringify(first.content[1])
       desc_blocks = List({ table.unpack(e.blocks, 2) })
     end
+    -- Optionale Felder als Liste direkt unter der Überschrift:
+    --   - Name: Mixed Reality (MR)      (so steht es im Glossar)
+    --   - First: mixed reality (MR)     (erstes Vorkommen im Text)
+    --   - Plural: Time-of-Flight Sensors
+    local fields = {}
+    if desc_blocks[1] and desc_blocks[1].t == 'BulletList' then
+      local all = true
+      for _, item in ipairs(desc_blocks[1].content) do
+        local txt = item[1] and utils.stringify(item[1]) or ''
+        local k, v = txt:match('^%s*([%a ]-)%s*:%s*(.-)%s*$')
+        if k and v ~= '' then fields[k:lower():gsub(' ', '')] = v else all = false end
+      end
+      if all then desc_blocks = List({ table.unpack(desc_blocks, 2) }) else fields = {} end
+    end
     local key = slug(short or term)
     GLOSSARY.keys[term:lower()] = key
     if short then GLOSSARY.keys[short:lower()] = key end
+    if fields.name then GLOSSARY.keys[fields.name:lower()] = key end
+    GLOSSARY.plural[key] = (fields.plural or ((short or term) .. 's')):lower()
     local desc = ''
     if desc_blocks[1] and (desc_blocks[1].t == 'Para' or desc_blocks[1].t == 'Plain') then
       desc = inlines_latex(desc_blocks[1].content)
     end
-    if short then
+    if next(fields) then
+      GLOSSARY.has_gls = true
+      local function tex(v) return inlines_latex({ pandoc.Str(v) }) end
+      local opts = { 'name={' .. tex(fields.name or term) .. '}', 'text={' .. tex(term) .. '}' }
+      if fields.first then table.insert(opts, 'first={' .. tex(fields.first) .. '}') end
+      if fields.plural then table.insert(opts, 'plural={' .. tex(fields.plural) .. '}') end
+      if fields.firstplural then table.insert(opts, 'firstplural={' .. tex(fields.firstplural) .. '}') end
+      table.insert(opts, 'description={' .. (desc ~= '' and desc or '\\nopostdesc') .. '}')
+      table.insert(GLOSSARY.defs, string.format('\\newglossaryentry{%s}{%s}', key, table.concat(opts, ',')))
+    elseif short then
       GLOSSARY.has_acr = true
       local opt = desc ~= '' and ('[description={' .. desc .. '}]') or ''
       table.insert(GLOSSARY.defs, string.format('\\newacronym%s{%s}{%s}{%s}',
@@ -269,9 +309,17 @@ local function wikilink_target(el)
 end
 
 local inline_filter = {
+  Image = function(el)
+    -- [[bild.png\|Text]] in Obsidian-Tabellen: "\" am Ziel entfernen
+    if el.classes:includes('wikilink') then el.src = el.src:gsub('\\+$', ''); return el end
+  end,
+
   Link = function(el)
     local target = wikilink_target(el)
     if not target then return nil end
+    -- [[Notiz\|Text]] in Obsidian-Tabellen: "\" am Ziel entfernen
+    target = target:gsub('\\+$', '')
+    el.target = target
     local note, heading = target:match('^(.-)#(.*)$')
     note = note or target
     -- Glossar
@@ -282,8 +330,12 @@ local inline_filter = {
         return el.content
       end
       local text = utils.stringify(el.content)
+      local upper = text:sub(1, 1):match('%u') and not heading:sub(1, 1):match('%u')
       if text == target or text:lower() == heading:lower() then
-        return rawi('\\gls{' .. key .. '}')
+        return rawi((upper and '\\Gls{' or '\\gls{') .. key .. '}')
+      end
+      if text:lower() == GLOSSARY.plural[key] then
+        return rawi((upper and '\\Glspl{' or '\\glspl{') .. key .. '}')
       end
       return rawi('\\glslink{' .. key .. '}{' .. inlines_latex(el.content) .. '}')
     end
@@ -305,12 +357,25 @@ local inline_filter = {
     return rawi(cmd .. '{' .. table.concat(ids, ',') .. '}')
   end,
 
+  RawInline = function(el)
+    if el.format == 'html' and el.text:match('^<br%s*/?>$') then return pandoc.LineBreak() end
+  end,
+
   Str = function(el)
     -- Obsidian-Tags (#tag) entfernen
     if el.text:match('^#[%a_][%w_/%-]*$') then return {} end
   end,
 
   Inlines = function(inlines)
+    -- "Figure @fig:x" → "Figure~\ref{fig:x}" (Wort steht schon da → nur Nummer)
+    for k = 3, #inlines do
+      local r, sp, w = inlines[k], inlines[k - 1], inlines[k - 2]
+      if r.t == 'RawInline' and r.text:match('^\\[cC]ref{') and sp.t == 'Space'
+         and w.t == 'Str' and REF_WORDS[(w.text:gsub('^%(', ''))] then
+        r.text = r.text:gsub('^\\[cC]ref', '\\ref')
+        inlines[k - 1] = rawi('~')
+      end
+    end
     -- $$ … $$ {#eq:label}
     local i = 1
     while i <= #inlines do
@@ -373,6 +438,182 @@ local function embeds_of(b)
   -- Ein einzelnes Bild mit Beschriftung bleibt Abbildung; Bilder zwischen
   -- mehreren Einbettungen werden ebenso behandelt
   return items
+end
+
+
+------------------------------------------------------------------------
+-- Abbildungen: Größe, nebeneinander, Bild mit Text daneben
+------------------------------------------------------------------------
+
+-- "5cm", "60mm", "50%", "300" (px) → LaTeX-Breite
+local function width_tex(w)
+  local n, unit = w:match('^([%d.]+)(%a*%%?)$')
+  if not n then return nil end
+  if unit == '%' then return string.format('%.3f\\linewidth', tonumber(n) / 100) end
+  if unit == '' or unit == 'px' then return string.format('%.2fin', tonumber(n) / 96) end
+  return n .. unit
+end
+
+-- Beschriftung "Text|5cm" → Beschriftung ohne Größe + Breite
+local function split_size(caption)
+  local cap = List({ table.unpack(caption) })   -- Kopie, Original nicht verändern
+  local last = cap[#cap]
+  if last and last.t == 'Str' then
+    local pre, w = last.text:match('^(.-)|([%d.]+%a*%%?)$')
+    if w and width_tex(w) then
+      if pre == '' then cap:remove(#cap) else cap[#cap] = pandoc.Str(pre) end
+      while cap[#cap] and cap[#cap].t == 'Space' do cap:remove(#cap) end
+      return cap, width_tex(w)
+    end
+  end
+  return cap, nil
+end
+
+local function fig_id(name)
+  return 'fig:' .. slug((path.split_extension(path.filename(name))))
+end
+
+-- Bild-Einbettung mit Beschriftung? (für Nebeneinander/Text daneben)
+local function captioned_image(x)
+  if x and x.t == 'Image' and x.classes:includes('wikilink') and is_image_target(x.src) then
+    local cap = split_size(x.caption)
+    local c = utils.stringify(cap)
+    if c ~= '' and c ~= x.src then return true end
+  end
+  return false
+end
+
+-- "![[a.png|A]] ![[b.png|B]]" in EINER Zeile → Abbildungen nebeneinander
+local function side_by_side(b)
+  if b.t ~= 'Para' and b.t ~= 'Plain' then return nil end
+  local imgs = {}
+  for _, x in ipairs(b.content) do
+    if x.t == 'Space' then
+    elseif captioned_image(x) then table.insert(imgs, x)
+    else return nil end
+  end
+  return #imgs >= 2 and imgs or nil
+end
+
+-- "![[bild.png|Beschriftung]] Text …" in einem Absatz → Bild links, Text rechts
+local function image_with_text(b)
+  if (b.t ~= 'Para' and b.t ~= 'Plain') or not captioned_image(b.content[1]) then return nil end
+  local rest = List({ table.unpack(b.content, 2) })
+  while rest[1] and (rest[1].t == 'Space' or rest[1].t == 'SoftBreak') do rest:remove(1) end
+  if #rest == 0 then return nil end
+  for _, x in ipairs(rest) do if captioned_image(x) then return nil end end
+  return { img = b.content[1], text = rest }
+end
+
+local function minipage_figure(img, curdir, box, default_width, top)
+  local name = img.src
+  local p = resolve(name, curdir, false)
+  if not p then warn('Bild nicht gefunden: ' .. name) end
+  local cap, w = split_size(img.caption)
+  -- nebeneinander: unten bündig wie im Original; neben Text: oben bündig (\vspace{0pt})
+  local out = List({ rawi('\\begin{minipage}[t]{' .. box .. '\\linewidth}' .. (top and '\\vspace{0pt}' or '') .. '\\centering\n'
+    .. '\\includegraphics[width=' .. (w or default_width) .. ']{' .. (p or name) .. '}\n\\caption{') })
+  out:extend(cap)
+  out:insert(rawi('}\\label{' .. fig_id(name) .. '}\n\\end{minipage}'))
+  return out
+end
+
+local function figure_row(imgs, curdir)
+  local box = string.format('%.2f', 0.94 / #imgs)
+  local inl = List({ rawi('\\begin{figure}[ht]\n\\centering\n') })
+  for i, img in ipairs(imgs) do
+    if i > 1 then inl:insert(rawi('\\hfill\n')) end
+    inl:extend(minipage_figure(img, curdir, box, '\\linewidth'))
+  end
+  inl:insert(rawi('\n\\end{figure}'))
+  return pandoc.Plain(inl)
+end
+
+local function figure_with_text(img, text, curdir)
+  -- Fußnoten im Text: \footnotemark im Float, \footnotetext danach
+  local notes = List()
+  text = pandoc.Inlines(text):walk({
+    Note = function(n) notes:insert(n); return rawi('\\footnotemark') end,
+  })
+  local inl = List({ rawi('\\begin{figure}[H]\n') })
+  inl:extend(minipage_figure(img, curdir, '0.40', '\\linewidth', true))
+  inl:insert(rawi('\\hfill\n\\begin{minipage}[t]{0.51\\linewidth}\\vspace{0pt}'
+    .. '\\normalfont\\normalsize\\ifdefined\\onehalfspacing\\onehalfspacing\\fi'
+    .. '\\setlength{\\parskip}{0.5\\baselineskip}\\setlength{\\parindent}{0pt}\n'))
+  inl:extend(text)
+  inl:insert(rawi('\n\\end{minipage}\n\\end{figure}'))
+  local blocks = List({ pandoc.Plain(inl) })
+  if #notes > 0 then
+    local t = List({ rawi('\\addtocounter{footnote}{-' .. (#notes - 1) .. '}') })
+    for i, n in ipairs(notes) do
+      t:insert(rawi('\\footnotetext{'))
+      for _, nb in ipairs(n.content) do
+        if nb.content then t:extend(nb.content) end
+      end
+      t:insert(rawi('}'))
+      if i < #notes then t:insert(rawi('\\stepcounter{footnote}')) end
+    end
+    blocks:insert(pandoc.Plain(t))
+  end
+  return blocks
+end
+
+------------------------------------------------------------------------
+-- Tabellen im Linien-Stil (xltabular), wenn "tabellenstil: linien"
+------------------------------------------------------------------------
+
+local function cell_inlines(cell)
+  local inl = List()
+  for i, blk in ipairs(cell.contents) do
+    if i > 1 then inl:insert(rawi('\\newline ')) end
+    if blk.content then inl:extend(blk.content) end
+  end
+  return pandoc.Inlines(inl):walk({
+    LineBreak = function() return rawi('\\newline ') end,
+  })
+end
+
+local function row_inlines(row, header)
+  local inl = List()
+  for i, cell in ipairs(row.cells) do
+    if i > 1 then inl:insert(rawi(' & ')) end
+    if header then inl:insert(rawi(i == 1 and '\\normalfont\\bfseries ' or '\\bfseries ')) end
+    inl:extend(cell_inlines(cell))
+  end
+  inl:insert(rawi(' \\\\\n\\hline\n'))
+  return inl
+end
+
+local function table_lines(tbl)
+  local n = #tbl.colspecs
+  local w1 = tbl.colspecs[1][2]
+  if type(w1) ~= 'number' then w1 = n == 2 and 0.29 or 0.22 end
+  local spec = '@{}>{\\obstabfirst}p{' .. string.format('%.2f', w1) .. '\\textwidth}'
+  for _ = 2, n do spec = spec .. '!{\\obstabrule}>{\\obstabcol}X' end
+  spec = spec .. '@{}'
+  local inl = List({ rawi('\\obstabstart\n\\begin{xltabular}{\\textwidth}{' .. spec .. '}\n') })
+  local head = tbl.head.rows
+  for _, which in ipairs({ '\\endfirsthead\n', '\\endhead\n' }) do
+    for _, r in ipairs(head) do
+      inl:insert(rawi('\\obstabhead\n'))
+      inl:extend(row_inlines(r, true))
+    end
+    inl:insert(rawi(which))
+  end
+  for _, body in ipairs(tbl.bodies) do
+    for _, r in ipairs(body.body) do inl:extend(row_inlines(r, false)) end
+  end
+  local cap = List()
+  for _, cb in ipairs(tbl.caption.long) do if cb.content then cap:extend(cb.content) end end
+  if #cap > 0 then
+    inl:insert(rawi('\\caption{'))
+    inl:extend(cap)
+    inl:insert(rawi('}'))
+    if tbl.identifier ~= '' then inl:insert(rawi('\\label{' .. tbl.identifier .. '}')) end
+    inl:insert(rawi('\\\\\n'))
+  end
+  inl:insert(rawi('\\end{xltabular}\n\\obstabend'))
+  return pandoc.Plain(inl)
 end
 
 local function shift_headers(blocks, delta)
@@ -440,8 +681,10 @@ local function refs_block(meta)
   REFS_PLACED = true
   local title = meta['literatur-titel'] and utils.stringify(meta['literatur-titel'])
     or 'Literaturverzeichnis'
+  -- \addchap: unnummeriert, aber mit Eintrag im Inhaltsverzeichnis und
+  -- richtiger Kopfzeile (KOMA-Script)
   return {
-    pandoc.Header(1, title, pandoc.Attr('sec:literatur', { 'unnumbered' })),
+    raw('\\addchap{' .. inlines_latex({ pandoc.Str(title) }) .. '}\\label{sec:literatur}'),
     pandoc.Div({}, pandoc.Attr('refs')),
   }
 end
@@ -470,16 +713,17 @@ local function process_blocks(blocks, file, stack, meta)
       -- eingebettetes Bild
       local p = resolve(name, curdir, false)
       if not p then warn('Bild nicht gefunden: ' .. name) end
-      local alias = utils.stringify(item.caption)
+      local cap, size = split_size(item.caption)
+      local alias = utils.stringify(cap)
       local im = pandoc.Image({}, p or name)
+      if size then im.attributes.width = size end
       local w = alias:match('^(%d+)x?%d*$')
       if w then
         im.attributes.width = w .. 'px'
         out:insert(pandoc.Para({ im }))
       elseif alias ~= '' and alias ~= target then
-        local id = 'fig:' .. slug(path.split_extension(path.filename(name)))
         out:insert(pandoc.Figure({ pandoc.Plain({ im }) },
-          { pandoc.Plain(item.caption) }, pandoc.Attr(id)))
+          { pandoc.Plain(cap) }, pandoc.Attr(fig_id(name))))
       else
         out:insert(pandoc.Para({ im }))
       end
@@ -553,6 +797,13 @@ local function process_blocks(blocks, file, stack, meta)
       level = b.level
       b.attributes['wl-note'] = notename
       out:insert(b)
+
+    elseif side_by_side(b) then
+      out:insert(figure_row(side_by_side(b), curdir))
+
+    elseif image_with_text(b) then
+      local it = image_with_text(b)
+      out:extend(figure_with_text(it.img, it.text, curdir))
 
     elseif items then
       for _, item in ipairs(items) do embed(item) end
@@ -631,8 +882,13 @@ local function finalize(blocks)
       local note = el.attributes['wl-note']
       if not note then return nil end
       local heading = el.attributes['wl-heading']
-      local id = heading ~= '' and by_heading[note .. '#' .. heading] or by_note[note]
-      if not id then return el.content end -- nicht im Dokument → nur Text
+      local id
+      if heading ~= '' then id = by_heading[note .. '#' .. heading] else id = by_note[note] end
+      if not id then -- nicht im Dokument: Alias als Text, sonst "??" wie in LaTeX
+        warn('Verweisziel ist (noch) nicht im Dokument: ' .. el.target)
+        if el.attributes['wl-alias'] == '1' then return el.content end
+        return pandoc.Strong({ pandoc.Str('??') })
+      end
       if el.attributes['wl-alias'] == '1' then
         return pandoc.Link(el.content, '#' .. id)
       end
@@ -754,5 +1010,8 @@ function Reader(input, opts)
     blocks:extend(refs_block(doc.meta))
   end
   doc.blocks = finalize(blocks)
+  if doc.meta.tabellenstil and utils.stringify(doc.meta.tabellenstil) == 'linien' then
+    doc.blocks = doc.blocks:walk({ Table = table_lines })
+  end
   return doc
 end

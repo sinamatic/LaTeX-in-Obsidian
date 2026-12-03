@@ -63,12 +63,18 @@ Darunter das Inhaltsverzeichnis mit `# Titel [[Notiz]]`. Die Notizen, Bilder und
 | Nur einen Abschnitt | `![[Notiz#Abschnitt]]` |
 | Ebene der Einbettung | ergibt sich aus der letzten Überschrift davor |
 | Gruppierung beenden | `---` direkt vor der Einbettung |
-| Abbildung | `![[bild.png\|Beschriftung]]` → Label `fig:bild` |
+| Abbildung | `![[bild.png\|Beschriftung]]` → Label `fig:bild` (aus dem Dateinamen) |
+| Verweis mit eigenem Wort | `Figure @fig:bild` → „Figure 3.1“ (sonst setzt `@fig:bild` das Wort selbst) |
+| Bildgröße | `![[bild.png\|Beschriftung\|5cm]]` (auch `mm`, `50%`, Pixel) |
+| Bilder nebeneinander | `![[a.png\|Beschriftung A]] ![[b.png\|Beschriftung B]]` in **einer** Zeile |
+| Bild mit Text daneben | `![[bild.png\|Beschriftung]] Text …` in einem Absatz |
+| Fußnote | `Text[^1]` und am Notizende `[^1]: [Linktext](https://…)` |
+| Zeilenumbruch in Tabellenzelle | `<br>` |
 | Bild ohne Beschriftung | `![[bild.png\|300]]` (Breite in px) |
 | Tabelle | Markdown-Tabelle + Zeile `: Beschriftung {#tbl:name}` |
 | Gleichung | `$$ U = R I $$ {#eq:ohm}` |
 | Querverweis | `@fig:bild`, `@tbl:name`, `@eq:ohm` |
-| Auf Kapitel verweisen | `[[02 Grundlagen]]` → „Kapitel 2“ |
+| Auf Kapitel verweisen | `[[02 Grundlagen]]` → „Kapitel 2“ (fehlt das Kapitel im Dokument: „??“) |
 | Link mit eigenem Text | `[[02 Grundlagen\|die Grundlagen]]` |
 | Zitat | `[@ohm1827]`, `[@ohm1827, S. 12]` |
 | Glossar / Abkürzung | `[[Glossar#API]]`, `[[Glossar#API\|APIs]]` |
@@ -83,7 +89,18 @@ Darunter das Inhaltsverzeichnis mit `# Titel [[Notiz]]`. Die Notizen, Bilder und
 
 **Glossar-Notiz:** Jede Überschrift ist ein Eintrag. Ist die erste Zeile darunter komplett *kursiv*, wird daraus eine Abkürzung (Abkürzungsverzeichnis, beim ersten Vorkommen „Langform (KURZ)“). Sonst ist es ein Glossarbegriff. Im PDF erscheinen nur Einträge, die im Text vorkommen.
 
-**YAML-Felder** (Vorlage „Ohm Abschlussarbeit“): `title`, `subtitle`, `author`, `matrikelnummer`, `art`, `studiengang`, `fakultaet`, `erstgutachter`, `zweitgutachter`, `betreuer`, `date`, `ort`, `kurzfassung`, `abstract`, `danksagung`, `sperrvermerk` (Felder mit `"[[Notiz]]"` holen sich den Inhalt der Notiz), `glossar`, `bibliography`, `csl` (`ieee` (Standard), `din-1505-2`, `apa` oder Pfad zu einer eigenen .csl), `toc`, `toc-depth`, `lof`, `lot`, `erklaerung`, `zweiseitig`, `verzeichnisse-hinten`, `fontsize`, `linestretch`.
+Optional direkt unter der Überschrift eine Liste mit Feldern wie in LaTeX-`glossaries`:
+```markdown
+## MR
+- Name: Mixed Reality (MR)
+- First: mixed reality (MR)
+- Plural: …
+
+Systems in which physical and virtual elements …
+```
+Im Text: `[[Glossar#MR|MR]]` → `\gls`, `[[Glossar#Bluetooth beacon|Bluetooth beacons]]` (Plural) → `\glspl`, Großschreibung am Satzanfang → `\Gls`.
+
+**YAML-Felder** (Vorlage „Ohm Abschlussarbeit“): `title`, `subtitle`, `author`, `matrikelnummer`, `art`, `studiengang`, `fakultaet`, `erstgutachter`, `zweitgutachter`, `betreuer`, `date`, `ort`, `kurzfassung`, `abstract`, `danksagung`, `sperrvermerk` (Felder mit `"[[Notiz]]"` holen sich den Inhalt der Notiz), `glossar`, `bibliography`, `csl` (`ieee` (Standard), `ieee-gruppiert` (Mehrfachzitate als [4, 5, 6]), `din-1505-2`, `apa` oder Pfad zu einer eigenen .csl), `toc`, `toc-depth`, `lof`, `lot`, `erklaerung`, `zweiseitig`, `verzeichnisse-hinten`, `fontsize`, `linestretch`, `tabellenstil: linien` (Tabellen mit grauer Kopfzeile und Linien, nur „Ohm Thesis EN“).
 
 ## Neue Vorlage („Sina Info“ o. Ä.)
 

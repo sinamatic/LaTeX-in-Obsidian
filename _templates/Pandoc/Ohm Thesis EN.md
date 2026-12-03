@@ -6,6 +6,8 @@ Englische Abschlussarbeit an der TH Nürnberg, übernommen aus `_Docu_EduK-AR-t/
 - Checkbox `zweiseitig`: doppelseitig, Kapitel beginnen rechts, 0,8 cm Bindungsrand (`bindingoffset`)
 - Deckblatt-Felder: `title`, `art`, `author`, `email`, `matrikelnummer`, `semester`, `abgabedatum`, `fakultaet`, `erstgutachter`, `zweitgutachter`, `betreuer`, `unternehmen`, `logo`
 - Vorspann: `abstract` (+ `keywords`), `kurzfassung` (Kurzdarstellung), danach Inhaltsverzeichnis
+- `abbildungsverzeichnis-hinweis`: Text über dem Abbildungsverzeichnis
+- `tabellenstil: linien`: Tabellen wie im Original (graue Kopfzeile, Linien, kursive erste Spalte, Beschriftung unten)
 - Am Ende (Reihenfolge in der Hauptnotiz per Kommentar): `<!-- abbildungsverzeichnis -->`, `<!-- tabellenverzeichnis -->`, `<!-- literaturverzeichnis -->`, `<!-- glossar -->`
 
 > [!info] So funktioniert diese Datei
@@ -45,7 +47,7 @@ $for(classoption)$
   $classoption$,
 $endfor$
 ]{scrbook}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{3}
 $fonts.latex()$
@@ -70,7 +72,16 @@ $common.latex()$
 \usepackage{relsize,textcomp}
 \usepackage{siunitx}
 \usepackage{float}
-\usepackage{tabularx,ragged2e,lscape}
+\usepackage{tabularx,ragged2e,lscape,xltabular}
+
+% Tabellen im Linien-Stil (tabellenstil: linien) – wie die xltabular-Tabellen der BA
+\newcommand{\obstabstart}{\begingroup\small\renewcommand{\arraystretch}{1.22}%
+  \setlength{\arrayrulewidth}{0.3pt}\arrayrulecolor{black!28}}
+\newcommand{\obstabend}{\endgroup}
+\newcommand{\obstabfirst}{\itshape\RaggedRight\hyphenpenalty=10000\exhyphenpenalty=10000\arraybackslash}
+\newcommand{\obstabcol}{\RaggedRight\arraybackslash}
+\newcommand{\obstabrule}{\color{black!28}\vrule width 0.3pt}
+\newcommand{\obstabhead}{\rowcolor{black!12}}
 \usepackage{paralist}
 \usepackage{caption}
 \captionsetup[figure]{
@@ -155,6 +166,22 @@ $hypersetup.latex()$
 \usepackage[noabbrev]{cleveref}
 \crefname{figure}{Fig.}{Figs.}
 \Crefname{figure}{Fig.}{Figs.}
+\crefname{chapter}{Chapter}{Chapters}
+\crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}
+\crefname{subsubsection}{Section}{Sections}
+
+% ---------------------------------------------------------------- Abbildungs-/Tabellenverzeichnis
+% linktoc=all nur in Abbildungs-/Tabellenverzeichnis (wie list_of_figures.tex)
+\let\origlistoffigures\listoffigures
+\renewcommand{\listoffigures}{\begingroup\sloppy\hypersetup{linktoc=all}\origlistoffigures\endgroup}
+\let\origlistoftables\listoftables
+\renewcommand{\listoftables}{\begingroup\sloppy\hypersetup{linktoc=all}\origlistoftables\endgroup}
+\DeclareTOCStyleEntry[indent=0pt,numwidth=3em]{tocline}{figure}
+\DeclareTOCStyleEntry[indent=0pt,numwidth=3em]{tocline}{table}
+$if(abbildungsverzeichnis-hinweis)$
+\AfterTOCHead[lof]{\noindent $abbildungsverzeichnis-hinweis$\par\medskip}
+$endif$
 \AtBeginDocument{\renewcommand{\figurename}{Fig.}}
 
 % ---------------------------------------------------------------- Glossar

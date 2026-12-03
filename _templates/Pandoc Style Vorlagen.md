@@ -1,0 +1,2 @@
+- Glossareintrag: [[}BA - Glossary#Bluetooth beacon|Bluetooth beacons]]
+- Bibeintrag [@globalPhysicalInactivityStrain2024].
