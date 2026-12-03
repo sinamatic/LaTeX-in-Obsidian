@@ -1,0 +1,148 @@
+\chapter{Results and Discussion}
+\label{chap:results-discussion}
+
+This chapter presents and discusses the results of the thesis. Following a brief summary of the implemented game, it examines the individual components described in the preceding chapters. The discussion draws on observations made during development and combines verbal feedback and online survey responses from approximately 15 test users who tested different parts of the application under varying conditions, without following a standardized study procedure. This informal mixed-methods approach to user experience research was applied during development and an interim presentation of EdukARt, attended by school students, professors, and other adults. Most participants provided verbal feedback, while five completed the online survey \cite{edukartOnlineSurvey}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.18\textwidth}
+        \vspace{0pt}
+        \captionsetup{font=small,format=plain,justification=raggedright,singlelinecheck=false}
+        \includegraphics[width=\linewidth]{figures/keyvisual_in_iPhone.png}
+        \caption{EdukARt Keyvisual}
+        \label{fig:results-prototype-overview}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.78\textwidth}
+        \vspace{0pt}
+        \normalfont\normalsize
+        \onehalfspacing
+        \setlength{\parskip}{0.5\baselineskip}
+        \setlength{\parindent}{0pt}
+In this thesis, EdukARt was implemented as a prototype of a mixed-reality racing game in which the physical robot Eduard serves as an active game element. Players can use an iPhone to steer Eduard along a self-created track displayed within the physical surroundings and interact with virtual items and obstacles. Figure~\ref{fig:results-prototype-overview} illustrates the game concept. These interactions affect the robot's lighting and movement and can also produce virtual effects. The prototype addresses the central research question by demonstrating how Eduard can be integrated into an MR game through its existing interfaces, without modifying its drive hardware or replacing its control software. The game also prompted participants to move through the environment to follow the robot, while their feedback indicated motivation to build and use their own robot for EdukARt.
+    \end{minipage}
+    \par\vspace{0pt}
+\end{figure}
+
+Building on Eduard's existing Wi-Fi network and ROS2 interfaces made it possible to integrate the robot into the game with only limited changes. The application provides the connection controls shown in Fig.~\ref{fig:robot-remote-wifi-connected}. An additional Python receiver acts as a UDP-to-ROS2 bridge, forwarding application commands to the corresponding topics and services, as described in \nameref{subsubsec:robot-communication}. The existing drive-control software and hardware remained unchanged, while game-specific behavior was implemented primarily within the application. 
+
+The receiver provides a generic communication bridge that, after a one-time installation and configuration for the robot's ROS2 environment, allows the application to send messages and service requests through the robot's available interfaces. This separation provides a basis for supporting other ROS2 robots, although integration was tested only with Eduard.
+
+The combination of Wi-Fi and the Python receiver provided a suitable communication interface for the prototype, with some minor inconveniences associated with using Eduard's network. Its lack of Internet access required switching networks for developer-certificate verification during development and caused iOS to display warnings during use. Although occasional connection interruptions did not noticeably interfere with gameplay during testing, they were made visible through ping-based reachability checks and the persistent connection-status indicator described in \nameref{subsubsec:robot-communication}.
+
+Integrating the robot into the EdukARt game required a shared spatial reference for its position and the virtual game elements. AprilTags were used both to map the environment and to locate Eduard within it.
+
+The resulting map coordinate system, represented by the minimap, combined the origin and horizontal orientation of a reference AprilTag with ARKit's gravity-aligned Y-axis, providing consistent floor alignment.
+
+The shared map connected two-dimensional course editing with the placement of virtual elements on the physical floor, as described in \nameref{subsubsec:edukart-coordinate-system-minimap}. Repeated comparisons between visible AprilTags and their expected map positions helped maintain this alignment as players moved through the room, reducing drift over time and distance. Figure~\ref{fig:results-shared-map} shows a spatial visualization of the mapped marker relationships.
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{font=small,format=plain,justification=raggedright,singlelinecheck=false}
+    \begin{minipage}[t]{0.235\textwidth}
+        \vspace{0pt}
+        \includegraphics[width=\linewidth]{figures/courses/iPhone_MiniMap_2D-1.png}
+        \caption{Shared spatial reference}
+        \label{fig:results-shared-map}
+    \end{minipage}%
+    \hfill
+        \begin{minipage}[t]{0.235\textwidth}
+        \vspace{0pt}
+        \includegraphics[width=\linewidth]{figures/implementation/iphone-6-7.png}
+        \caption{Course creation}
+        \label{fig:results-course-creation}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.235\textwidth}
+        \vspace{0pt}
+        \includegraphics[width=\linewidth]{figures/implementation/iphone-7-1.png}
+        \caption{Course relocalization}
+        \label{fig:results-course-localization}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.235\textwidth}
+        \vspace{0pt}
+        \includegraphics[width=\linewidth]{figures/implementation/iphone_item_coin.png}
+        \caption{Coin representation in AR}
+        \label{fig:results-coin-ar}
+    \end{minipage}%
+    \par\vspace{0pt}
+\end{figure}
+
+Figure~\ref{fig:results-course-localization} shows the relocalization of a saved course within the physical environment. Small offsets of a few centimetres at greater distances did not noticeably interfere with gameplay during testing. Both the survey responses and verbal feedback described the course placement as stable, without noticeable jitter, and praised the correspondence between the two-dimensional map and its placement on the physical floor. This stability depended on the floor markers remaining in their recorded positions so that they could support relocalization and ongoing map correction.
+
+Although LiDAR initially motivated the choice of native iOS development, the implemented spatial reference ultimately relied on AprilTags and ARKit's world tracking without environmental reconstruction. This shows that the demonstrated game interactions did not require a complete scan of the room. However, physical obstacles were consequently not represented automatically in the map, and support for other devices or platforms was not evaluated.
+
+The shared map also provided the basis for course creation. Users could draw a track and place items and obstacles through the two-dimensional editor, as shown in Fig.~\ref{fig:results-course-creation}. Saved courses could then be reused in later sessions. Detecting the recorded reference marker restored their placement within the room, with the minimap preview in Fig.~\ref{fig:results-course-localization} helping identify the required marker.
+
+Feedback on the robot's localization within this map was mixed. Using the iPhone for tracking and visualization avoids the fixed external cameras and projectors used in several systems discussed in \nameref{chap:background}. However, players must keep the robot and its AprilTag visible in the camera view, which requires some practice. Detection was also affected by lighting conditions and reflections, particularly from direct sunlight.
+
+Different approaches were observed during testing: Some participants found it intuitive to use Eduard's Mecanum movement without rotating the robot. This sometimes led them to follow it less closely, increasing the viewing distance and reducing localization reliability. Others remained in one position but rotated the robot while driving, causing Eduard's carrying handle to sometimes obscure the AprilTag and interrupt its detection. Participants who followed the robot and remained behind it generally experienced fewer difficulties interpreting the controls and maintained more consistent localization. These observations suggest that a short guided introduction could help players understand the relationship between joystick input, viewing position, and marker visibility.
+
+The implemented game elements described in \nameref{subsec:items-and-obstacles} demonstrate several ways of connecting virtual events with physical robot behavior. Coins, shown in AR in Fig.~\ref{fig:results-coin-ar}, and item boxes influence the final race time, while poop and oil trigger automatic movement effects. Poop, shown with its virtual trail in Fig.~\ref{fig:results-poop-effect}, emerged as the most popular element, and water's alternative joystick controls were also positively received. Stones and trees restrict movement and eggs and egg cups demonstrate the collection, transport, and delivery of virtual objects using the physical robot.
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{font=small,format=plain,justification=raggedright,singlelinecheck=false}
+    \begin{minipage}[t]{0.313\textwidth}
+        \vspace{0pt}
+        \includegraphics[width=\linewidth]{figures/implementation/iphone_item_shit2.png}
+        \caption{Poop item}
+        \label{fig:results-poop-effect}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.313\textwidth}
+        \vspace{0pt}
+        \includegraphics[width=\linewidth]{figures/implementation/iphone_item_water2.png}
+        \caption{Water item}
+        \label{fig:results-robot-feedback}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.313\textwidth}
+        \vspace{0pt}
+        \includegraphics[width=\linewidth]{figures/implementation/iphone-7-2.png}
+        \caption{Race preparation}
+        \label{fig:results-race-start}
+    \end{minipage}%
+    \par\vspace{0pt}
+\end{figure}
+
+Lighting and haptic feedback supported the perception of these interactions. Figure~\ref{fig:results-robot-feedback} shows Eduard's blue lighting while the water effect is active. Overlapping lighting effects and the absence of a priority system still limited the consistency of this feedback, as described in \nameref{subsubsec:game-element-interaction}.
+
+The recorded course and its game elements could be brought together in a playable race, as shown in Fig.~\ref{fig:results-race-start}. Courses could be replayed and results compared through course-specific leaderboards, providing a basis for successive players to compete on the same track.
+
+Feedback was divided on the fairness of the time bonuses and penalties. For example, penalizing missed coins was described as unfair, although this mechanism was intended to encourage players to follow the track. Respondents also indicated that they would take shortcuts if possible, highlighting the need to detect whether the robot remains on the track. These responses show that the implemented effects still need to be combined into a more convincing game concept, with clearer incentives to follow the route and interact with its elements.
+
+Despite the remaining need to refine the gameplay mechanics, the prototype was well received overall, from course creation to its technical operation. No application crashes were reported during the informal playtests, and participants found the game visually appealing and enjoyable. Their feedback expressed interest in building their own robot for EdukARt, playing it at exhibitions or at home, and recommending it to others. These findings support the potential of the implemented integration approach, while showing that its technical functionality is more developed than its overall gameplay design.
+
+
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+EdukARt combines the idea of physical movement found in Pokémon GO with the shared and competitive play of Mario Kart, using a physical robot as an active game element. Inspired by initiatives such as RobotsUnite, the aim was to give existing robots an additional playful application that could encourage engagement with robotics.
+
+This concept was implemented using Eduard and an iPhone. Integration was achieved through the robot's existing control interfaces, an additional communication bridge, and a shared marker-based spatial reference connecting its position with virtual game elements. Game-specific behavior was implemented primarily within the application, allowing the robot's existing hardware and drive-control software to be retained. The prototype therefore demonstrates how an already operational robot can become part of a mobile mixed-reality game without extensive modifications.
+
+Playing EdukARt encourages players to move through the environment to keep the robot within the iPhone's camera view, making physical movement part of the experience. Testing also showed that following Eduard closely helped maintain reliable localization and made its controls easier to interpret. The movement envisioned in the introduction thus became a practical part of gameplay. Recorded race results provide a basis for comparing performance on the same course, while shared challenges involving multiple robots remain a possible extension of the social game concept.
+
+For school initiatives and university robotics teams, the use of an existing robot could provide an opportunity to apply their systems outside the competitions or projects for which they were originally developed. Adapting the robot-specific communication interfaces could extend the approach to further platforms, including self-built robots. The implemented game elements also explore possibilities beyond racing: collecting, transporting, and delivering virtual eggs introduces task-based interaction. Such mechanics could be relevant to RoboCup SML teams and provide a starting point for game modes based on completing robotic tasks.
+
+Initial testing and feedback from approximately 15 participants indicated that the prototype was appealing and enjoyable. Participants expressed interest in building and using their own robot for EdukARt. Students and professors alike responded enthusiastically in informal discussions and contributed ideas for how they could use the application. This interest supports the envisaged use across different educational and professional contexts, including robotics projects and demonstrations at exhibitions.
+
+The EdukARt prototype connects physical movement, playful competition, and practical engagement with robotics in a mobile mixed-reality game. The enthusiasm expressed by students and professors provides a strong motivation to continue exploring its possibilities. The project will be continued within the Master of Applied Research (MAPR) programme, building on the prototype to explore further robot platforms, game modes, and educational applications. The following chapter outlines these opportunities for future development and research.
+
+
+
+
+
+
+\chapter{Future Work}
+\label{chap:future-work}
+
+EdukARt will be continued and refined within the Master of Applied Research programme. Further development will address the technical and usability issues identified throughout \nameref{chap:implementation}, with the aim of turning the prototype into a more reliable and accessible application.
+
+A third prototype will focus on use at trade fairs and exhibitions, building on Eduard's existing demonstration role described in \nameref{sec:eduart_context}. Visitors should be able to try the game, while the live AR view and race information are transmitted to a larger display so that spectators can follow the interaction between the robot and virtual elements. This would make EdukARt both a playable activity and a visually engaging demonstration that attracts attention to the booth. The setup should be adaptable to different exhibition spaces and support repeated short game sessions.
+
+Broader use will require examining where and how EdukARt would be played and which functions are relevant in these settings. The prototype currently targets iPhones and uses marker-based mapping without LiDAR-based environmental reconstruction. Building on \nameref{subsec:native-ios-development}, further work should determine whether LiDAR and more precise spatial information provide meaningful advantages for the intended applications and whether a cross-platform implementation would be appropriate.
+
+Robot independence and gameplay will also be developed further. Building on the interface described in \nameref{subsubsec:robot-communication}, documentation is planned for constructing a compatible robot and integrating existing self-built or industrial robot platforms. Further testing will guide the revision of the game mechanics and the development of different modes, including track-based racing and task-based interactions such as collecting and transporting objects. Further studies should examine whether the initial interest leads to sustained use, physical activity, and engagement with robotics.

@@ -1,0 +1,9 @@
+# Kurzdarstellung
+
+Diese Arbeit beschreibt die Entwicklung von EdukARt, einem Prototyp für ein mobiles Mixed-Reality-Rennspiel. Die Spielenden steuern einen physischen Roboter entlang einer virtuellen Rennstrecke und interagieren dabei mit virtuellen Items und Hindernissen in ihrer realen Umgebung. Untersucht wird, wie sich ein vorhandener mobiler Roboter ohne größere Änderungen an seiner Hardware oder bestehenden Steuerungssoftware als aktives Spielelement in ein solches Spiel integrieren lässt.
+
+Der Prototyp dieses Rennspiels wurde als native iOS-Anwendung mit Swift, ARKit und RealityKit umgesetzt. Spielende steuern den mobilen Roboter Eduard mit einem iPhone entlang einer selbst erstellten virtuellen Strecke. Items und Hindernisse beeinflussen seine Bewegung und Beleuchtung und erzeugen virtuelle Effekte, die sich auf die Rennzeit auswirken.
+
+Die Kommunikation erfolgt über das vorhandene WLAN und die ROS2-Schnittstellen des Roboters mithilfe einer zusätzlichen, in Python implementierten UDP-ROS2-Brücke. Nach ersten Versuchen mit LiDAR-basierter Umgebungserfassung wurde eine AprilTag-basierte räumliche Referenz entwickelt, die alle Spielelemente wie auch den Roboter in einer gemeinsamen zweidimensionalen Karte abbildet. Diese dient als Grundlage für die Streckenerstellung, Interaktionserkennung und Platzierung virtueller Inhalte in der physischen Umgebung.
+
+Testende hoben hervor, dass das Konzept Spaß macht und visuell ansprechend ist, und zeigten Interesse daran, einen eigenen Roboter für das Spiel zu bauen und zu nutzen. Der Prototyp zeigt einen Integrationsansatz, der virtuelle Spielereignisse über vorhandene Roboterschnittstellen und ein gemeinsames markerbasiertes Bezugssystem mit dem Verhalten des physischen Roboters verbindet. Die technische Machbarkeit wurde im getesteten Aufbau mit Eduard und einem iPhone gezeigt.

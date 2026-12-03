@@ -129,3 +129,6 @@ Regeln:
 - Eine fehlende Notiz erscheint im PDF als [Fehlt: …] und im Terminal als Warnung.
 - Die bisherigen Schreibweisen (![[Notiz]], [[Notiz]] allein auf einer Zeile) funktionieren weiterhin.
 ```
+
+## BA nun integrieren Kapitelweise
+- 

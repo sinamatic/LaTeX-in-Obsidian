@@ -1,0 +1,27 @@
+\section*{Abstract}
+\label{sec:abstract}
+
+This thesis presents the development of the EdukARt prototype, a mobile mixed-reality racing game. Players steer a physical robot along a virtual race track, interacting with virtual items and obstacles in a real environment. The thesis investigates how an existing mobile robot can be integrated as an active game element into such a game without extensive modifications to its hardware or existing control software.
+
+A prototype racing game was implemented as a native iOS application using Swift, ARKit, and RealityKit. Players control the mobile robot Eduard through an iPhone along a self-created virtual track. Items and obstacles affect its movement and lighting and generate virtual effects, which influence the race time. 
+
+Communication uses the robot's existing Wi-Fi network and ROS2 interfaces through an additional Python-based UDP-to-ROS2 bridge. Following initial experiments with LiDAR-based environmental reconstruction, an AprilTag-based spatial reference was developed, which represents all game elements, including the robot, in a shared two-dimensional map. This map serves as a basis for course creation, interaction detection, and placement of virtual content within the physical surroundings.
+
+Testers pointed out that the concept was enjoyable and visually appealing and expressed interest in building and using their own robot for the game. The prototype demonstrates an integration approach that connects virtual game events with physical robot behavior using existing robot interfaces and a shared marker-based spatial reference. Its technical feasibility was demonstrated within the tested Eduard and iPhone setup.
+
+\subsection*{Keywords}
+mixed reality, robot teleoperation, mobile game, iOS, Swift, ARKit, Eduard,
+ROS2, AprilTags, human-robot interaction, virtual race
+
+\newpage
+
+\section*{Kurzdarstellung}
+\label{sec:kurzdarstellung}
+
+Diese Arbeit beschreibt die Entwicklung von EdukARt, einem Prototyp für ein mobiles Mixed-Reality-Rennspiel. Die Spielenden steuern einen physischen Roboter entlang einer virtuellen Rennstrecke und interagieren dabei mit virtuellen Items und Hindernissen in ihrer realen Umgebung. Untersucht wird, wie sich ein vorhandener mobiler Roboter ohne größere Änderungen an seiner Hardware oder bestehenden Steuerungssoftware als aktives Spielelement in ein solches Spiel integrieren lässt.
+
+Der Prototyp dieses Rennspiels wurde als native iOS-Anwendung mit Swift, ARKit und RealityKit umgesetzt. Spielende steuern den mobilen Roboter Eduard mit einem iPhone entlang einer selbst erstellten virtuellen Strecke. Items und Hindernisse beeinflussen seine Bewegung und Beleuchtung und erzeugen virtuelle Effekte, die sich auf die Rennzeit auswirken.
+
+Die Kommunikation erfolgt über das vorhandene WLAN und die ROS2-Schnittstellen des Roboters mithilfe einer zusätzlichen, in Python implementierten UDP-ROS2-Brücke. Nach ersten Versuchen mit LiDAR-basierter Umgebungserfassung wurde eine AprilTag-basierte räumliche Referenz entwickelt, die alle Spielelemente wie auch den Roboter in einer gemeinsamen zweidimensionalen Karte abbildet. Diese dient als Grundlage für die Streckenerstellung, Interaktionserkennung und Platzierung virtueller Inhalte in der physischen Umgebung.
+
+Testende hoben hervor, dass das Konzept Spaß macht und visuell ansprechend ist, und zeigten Interesse daran, einen eigenen Roboter für das Spiel zu bauen und zu nutzen. Der Prototyp zeigt einen Integrationsansatz, der virtuelle Spielereignisse über vorhandene Roboterschnittstellen und ein gemeinsames markerbasiertes Bezugssystem mit dem Verhalten des physischen Roboters verbindet. Die technische Machbarkeit wurde im getesteten Aufbau mit Eduard und einem iPhone gezeigt.

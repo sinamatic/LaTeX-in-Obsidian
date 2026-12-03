@@ -1,0 +1,37 @@
+\chapter{Supplemental Information}\label{app:supplemental-information}
+
+
+
+Tabellen zusammengefasst.
+
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{p{0.16\textwidth} p{0.20\textwidth} p{0.24\textwidth} p{0.30\textwidth}}
+\hline
+\textbf{Object} & \textbf{Collision / Trigger} & \textbf{Light Effect} & \textbf{Gameplay Effect} \\
+\hline
+Coin & Collect Radius: \SI{3.5}{\centi\meter} & \SI{0.55}{\second} Yellow · Fast Blinking & \SI{2}{\second} Speed Boost from \SI{80}{\percent} to \SI{90}{\percent}; +\SI{5}{\second} for each missed coin \\
+\hline
+Itembox & Trigger: \SI{12}{\centi\meter} & \SI{0.8}{\second} Purple · Fast Blinking & Collected once; no direct driving effect; $-\SI{20}{\second}$ final time bonus \\
+\hline
+Egg & Trigger: \SI{10}{\centi\meter} & \SI{0.55}{\second} Green · Fast Blinking & Picked up and carried on Eduard; no direct time effect \\
+\hline
+Egg Cup & Trigger: \SI{10}{\centi\meter} & \SI{1.5}{\second} Green · Fast Blinking & Delivers carried eggs and repairs speed loss back to \SI{80}{\percent} \\
+\hline
+Poop & Trigger: \SI{12}{\centi\meter} & Orange · Fast Blinking during effect & \SI{5}{\second} control lock and automatic zigzag movement \\
+\hline
+Tree & Reveal: \SI{18}{\centi\meter}; Blocking: \SI{10}{\centi\meter} & \SI{3}{\second} Green on reveal; \SI{0.8}{\second} Dark Red · Slow Blinking on impact & Revealed by trigger, then blocks movement; $-\SI{10}{}$ percentage points speed per impact \\
+\hline
+Water & Trigger: \SI{40}{\centi\meter} & Blue · Fast Blinking during water mode & Movement limited to short \SI{5}{\centi\meter} swimming strokes \\
+\hline
+Stone & Blocking: \SI{15}{\centi\meter} & \SI{0.8}{\second} Dark Red · Slow Blinking & Blocks movement toward the obstacle; $-\SI{10}{}$ percentage points speed per impact \\
+\hline
+Oil & Trigger: \SI{18}{\centi\meter}; Blocking: \SI{7}{\centi\meter} & Light Red · Slow Blinking during effect & \SI{5}{\second} control lock; Eduard rotates uncontrollably \\
+\hline
+\end{tabular}
+\caption{Overview of item and obstacle behaviour in EdukARt}
+\label{tab:item-obstacle-overview}
+\end{table}
