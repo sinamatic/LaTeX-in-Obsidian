@@ -135,8 +135,11 @@ Regeln:
 - Tabellen auch
 - Zitate und Querverweise auch super 
 - Bilder sind noch Problematisch, sehen in Markdown vollflächig aus - nicht so toll. Tabelle stattdessen machen? Breite dann dort direkt mit angeben, dann gehen auch mehrere Bilder nebeneinander.
-- Großes Problem sind die Bilder neben den Tabellen, weil die Tabelle in LaTeX in VSC mit Ki in der Höhe für jedes Bild extra optimiert wurde und Claude das hier jetzt auch machen will im Template - wäre aber cool, wenn Tabellen imemr so hoch sind wie das danebenstehende Bild
+- Großes Problem sind die Bilder neben den Tabellen, weil die Tabelle in LaTeX in VSC mit Ki in der Höhe für jedes Bild extra optimiert wurde und Claude das hier jetzt auch machen will im Template - wäre aber cool, wenn Tabellen imemr so hoch sind wie das danebenstehende Bild → hat super geklappt
+- Projektarbeiten liesen sich auch easy einfügen, verwenden das selbe template, keine Anpassungen dort nötig 
 
 # ToDo
-- [ ] Projektarbeit einfügen mit gleichem Template
+- [ ] Projektarbeit einfügen mit gleichem Template, gucken was man noch anpassen muss für Universale verwendung (Titelblatt z.B. anderes Logo + mehr Autoren?)
 - [ ] Neues Template erstellen für gleichen Inhalt, z.B. Präsentation 
+
+

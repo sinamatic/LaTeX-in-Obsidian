@@ -1,0 +1,14 @@
+\chapter{Projektbeschreibung}\label{ch:projekt}
+(Sina Steinmüller)
+
+Im Rahmen des Projekts DRONEVERSE wurde im vergangenen Jahr ein einzigartiges Spiel entwickelt, das zum Ziel hat, Drohnen mit Hilfe verschiedener Steuerungsarten durch einen Hindernis-Parcours zu navigieren und dabei den Highscore zu knacken. Zur Steuerung der Drohnen können Spieler zwischen verschiedenen Optionen wählen: Gestenerkennung (\ref{ch:gesten}), Handyausrichtungserkennung (OSC, \ref{ch:osc}) oder Tastatureingabeerkennung (\ref{ch:keyboard}). Zusätzlich standen zwei Drohnentypen zur Verfügung: einer DJI Tello-Drohne (\ref{ch:tellocontrol}) oder einem Quadkopter (\ref{ch:quadkopterhardware}), der mit Heliumluftballons ausgestattet war.
+
+Nach Auswahl der Steuerungsmethode und Art der Drohne über das User Interface (\ref{ch:softwarearchitektur}) startet das Spiel und die Drohne musste nun den Parcours (\ref{ch:parcour}) durchfliegen, der aus drei Haupthindernissen bestand: Durchfliegen von drei Ringen, das Navigieren in Schlangenlinien um LED-Säulen und ein Salto durch ein Hindernis mit zwei Öffnungen. Während des gesamten Spiels wurde die Zeit gemessen (\ref{ch:Sensor_Timer}), und bei erfolgreicher Landung wurde die Bestzeit (\ref{ch:highscore}) notiert.
+
+Das Projekt DRONEVERSE setzt sich aus drei wesentlichen Teilen zusammen:
+\begin{enumerate}
+    \item Forschung und Recherche: Im ersten Semester erfolgte eine umfassende Recherche, die zur genauen Aufgabenstellung führte und das Fundament für das DRONEVERSE-Projekt legte. Diese Phase umfasste die Untersuchung von Erkennungsmethoden, die Wahl der Programmiersprache, die Vor- und Nachteile der verschiedenen Drohnenmodelle und die Entscheidung für den Hindernis-Parcours.
+    \item Praktische Umsetzung: Im zweiten Teil wurde das Spiel entwickelt, wobei sowohl Hardware- (\ref{ch:quadkopterhardware}) als auch Softwarekomponenten (\ref{ch:softwarearchitektur}) integriert wurden. Die Software des Projekts ist auf \href{https://github.com/sinamatic/DroneVerse3}{Github} verfügbar.
+    \item Design und Marketing: Der dritte Teil des Projekts widmete sich der Designintegration (\ref{ch:design}), einschließlich der Marketingstrategie, des Social Media Marketings sowie der Erstellung von Foto- und Videomaterial (\ref{ch:fotovideo}). Weitere Informationen hierzu sind im Kapitel \ref{ch:werbung} zu finden. Alle Medien können in der \href{https://faubox.rrze.uni-erlangen.de/getlink/fiRL1DiZmdD7DsQrgofr74/}{FAUbox} heruntergeladen werden.
+\end{enumerate}
+Eine detaillierte Darstellung der zugrunde liegenden Forschung und die wichtigsten Erkenntnisse bis zur Zwischenpräsentation sind im \href{https://faubox.rrze.uni-erlangen.de/getlink/fiJ8Wcy4WdxeJfvtx5ejk2/1_Zwischenbericht_DroneVerse.pdf}{Zwischenbericht} zu finden. Eine Zusammenfassung dieser Ergebnisse folgt im nächsten Kapitel (\ref{ch:standWiSe}).

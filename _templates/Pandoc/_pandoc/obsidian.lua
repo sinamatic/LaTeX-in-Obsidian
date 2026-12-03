@@ -638,7 +638,12 @@ end
 local function includegraphics(c, curdir, width)
   local p = resolve(c.img.src, curdir, false)
   if not p then warn('Bild nicht gefunden: ' .. c.img.src) end
-  local o = { 'width=' .. (c.imgw or width) }
+  local o = {}
+  local sized = false
+  for _, x in ipairs(c.opts or {}) do
+    if x:match('^scale=') or x:match('^height=') then sized = true end
+  end
+  if c.imgw or not sized then table.insert(o, 'width=' .. (c.imgw or width)) end
   for _, x in ipairs(c.opts or {}) do table.insert(o, x) end
   return '\\includegraphics[' .. table.concat(o, ',') .. ']{' .. (p or c.img.src) .. '}'
 end
@@ -992,6 +997,7 @@ local DIRECTIVES = {
   leerseite = '\\cleardoublepage',
   abbildungsverzeichnis = '\\listoffigures', tabellenverzeichnis = '\\listoftables',
   glossar = '\\printnoidxglossaries', backmatter = '\\backmatter',
+  listingverzeichnis = '\\lstlistoflistings',
 }
 
 local REFS_PLACED = false

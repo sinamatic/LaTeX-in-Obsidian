@@ -1,0 +1,94 @@
+\subsection{Keyboard Erkennung}\label{ch:keyboard}
+(Maximilian Richter)
+
+Neben der Verwendung von Gesten (\ref{ch:gesten}) und OSC-Signalen (\ref{ch:osc}) um die Drohne zu steuern, galt es auch eine Steuerung über die Tastatur zu realisieren.\\
+Aufgrund der häufigen Verwendung von \glqq W, A, S, D\grqq{} als Steuerungmethode bei Videospielen, wurde auch bei der Drohnensteuerung von DRONEVERSE darauf zurückgegriffen.
+Es ergab sich die folgende Tastaturbelegung:
+\begin{itemize}
+    \item W: Richtung - Forward
+    \item A: Richtung - Left
+    \item S: Richtung - Backward
+    \item D: Richtung - Right
+    \item Q: Abbruch der Erkennungssoftware
+    \item Pfeiltaste Hoch: Richtung - Up
+    \item Pfeiltaste Runter: Richtung - Down
+\end{itemize}
+\\
+Weil schon im vorherigen Semester eine unabhängig von anderen Modulen funktionierende Tastatursteuerung umgesetzt wurde, bei der die Bibliothek „PyGame“ \cite{PyGame} als Basis diente, entschieden wir uns auch bei der Implementierung in die Softwarearchitektur (\ref{ch:softwarearchitektur}) für dieses Open-Source Modul.
+\\
+Im Vergleich zum vorherigen Semester galt es also, der Steuerungseinheit eine Richtung zu übergeben, anstatt direkt einen Steuerungsbefehl auszuführen.\\
+Hierfür wurde die Methode \textit{run\_keyboard\_detection(direction\_callback)} ins Leben gerufen.
+\newpage
+\subsubsection{Initialisierung}
+Zunächst wird in dieser Funktion PyGame initialisiert (\textcolor{magenta}{#1}) und verschiedene Anpassungen am Design des Spielfensters werden vorgenommen.\\
+Beispielsweise wird der einheitliche DRONEVERSE Hintergrund geladen und skaliert (\textcolor{magenta}{#2}).\\
+Es werden die Parameter \glqq running \grqq{} und \glqq direction\grqq{} initialisiert. Running wird dem Boolschen Wert \glqq true\grqq{} (\textcolor{magenta}{#3}) zugeordnet, dieser dient als Bedingung für die while-Schleife (Game-Loop).
+Die Direction wird zu Beginn auf \glqq none\grqq{} gesetzt.
+Außerdem wird das Dictionary \glqq keys\_pressed\grqq{} definiert. Die Schlüssel repräsentatieren die verschiedenen Richtungen und jedem Schlüssel kann der Wert \glqq true\grqq{} und \glqq false\grqq{} zugeordnet werden.\\
+Vorerst wird der Wert jeder Richtung jedoch auf false gesetzt.
+
+\begin{lstlisting}[language=Python,caption={Initialisierung Tastaturerkennung},captionpos=t]
+            PyGame.init()     #1
+    screen = PyGame.display.set_mode((1792, 1120))
+    PyGame.display.set_caption("Keyboard Detection")
+    clock = PyGame.time.Clock()
+    background_image = PyGame.image.load("images/DSC01497.jpg")      #2
+    background_image = PyGame.transform.scale(background_image, (1792, 1120))       #2
+    font_large = PyGame.font.SysFont("Arial", 80, bold=True)
+    font_small = PyGame.font.SysFont("Arial", 48)
+    font_textblock = PyGame.font.SysFont("Arial", 24)
+
+    running = True              #3
+    direction = "none"          #4
+    keys_pressed = {            #5
+        "forward": False,
+        "backward": False,
+        "left": False,
+        "right": False,
+        "up": False,
+        "down": False
+    }
+\end{lstlisting}
+
+
+\newpage
+\subsubsection{Handling der KeyDown-Events}
+Um bei Tastendruck eine Richtung an die Drohne zu übergeben, werden die KeyDown-Events der PyGame Bibliothek verwendet.
+In der folgenden while-Schleife wird bei KeyDown-Events (Taste wurde gedrückt) die entsprechende Richtungsvariable auf true gesetzt(\textcolor{magenta}{#1}), danach wird diese Richtungsvariable als Direction festgelegt(\textcolor{magenta}{#2}).
+Beim Aufruf des \glqq PyGame.QUIT-Events\grqq{} (Standardmäßig Taste \glqq Q\grqq{}) wird die Tastaturerkennung beendet(\textcolor{magenta}{#3}).
+Zum Schluss findet ein Direction-Callback statt, der die Richtung der TelloDroneControl Klasse übergibt(\textcolor{magenta}{#4}).
+
+\begin{lstlisting}[language=Python,caption={Initialisierung Tastaturerkennung},captionpos=t]
+
+    while running:
+        for event in PyGame.event.get():
+            if event.type == PyGame.QUIT:               #3
+                PyGame.quit()
+                sys.exit()
+            if event.type == PyGame.KEYDOWN:
+                if event.key == PyGame.K_w:
+                    keys_pressed["forward"] = True      #1
+                    direction = "forward"               #2
+                elif event.key == PyGame.K_s:
+                    keys_pressed["backward"] = True     #1
+                    direction = "backward"              #2
+                direction_callback(direction)           #4
+\end{lstlisting}
+\newpage
+\subsubsection{Handling der KeyUp-Events}
+Damit die Drohne nicht endlos weiterfliegt muss in der Tastaturerkennung die stop-Methode der TelloDroneControl (\ref{ch:tellocontrol}) Klasse aufgerufen werden.
+Hierfür wurden die KeyUp-Events (Taste losgelassen) die logischerweise zwangsläufig nach dem Drücken einer Taste auftreten, verwendet.\\
+Sobald eine Taste losgelassen wurde, wird die entsprechende Richtungsvariable auf \glqq false\grqq{} gesetzt (\textcolor{magenta}{#1}) und die direction auf \glqq stop\grqq{} (\textcolor{magenta}{#2}).\\
+Am Ende findet wieder der Direction- Callback statt, der die Richtung an den Drone-Controller weitergibt (\textcolor{magenta}{#3}).
+
+\begin{lstlisting}[language=Python,caption={Initialisierung Tastaturerkennung},captionpos=t]
+            if event.type == PyGame.KEYUP:
+                if event.key == PyGame.K_w:
+                    keys_pressed["forward"] = False     #1
+                    direction = "stop"                  #2
+                elif event.key == PyGame.K_s:
+                    keys_pressed["backward"] = False    #1
+                    direction = "stop"                  #2
+                direction_callback(direction)           #3
+\end{lstlisting}
+

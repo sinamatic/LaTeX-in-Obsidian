@@ -1,0 +1,127 @@
+\section{Steuerung der Tello Drohne}\label{ch:tellodrohnensteuerung}
+
+Nachdem die technischen Spezifikationen der Drohne geklärt und für gut befunden wurden, konnten nur erste Ansätze zur Steuerung gemacht werden.\\Vorerst haben wir die Stabilität des Flugverhaltens über eine für Handys programmierte App zur Steuerung der Drohne getestet. Hierbei gab es keine Argumente, die gegen eine Verwendung des Modells sprachen.\\Eine weitere Steuermethode ist die Verwendung der Programmiersprache Scratch. Da diese jedoch für Schüler konzipiert ist und daher über sehr begrenzte Möglichkeiten verfügt, wird für das Projekt zur Steuerung der Drohne die Programmiersprache Python verwendet.
+
+\subsection{Bibliothek}\label{bib}
+
+Wie schon im vorherigen Kapitel erwähnt, gibt es für die Tello-Drohne weitreichende Python Bibliotheken.
+Verwendet wird für das Projekt die Open-Source Bibliothek \glqq DJITelloPy\grqq{} von Damià Fuentes Escoté \cite{DjiTelloPy}.\\
+Installiert wird diese Bibliothek über den Kommandozeilenbefehl:
+\begin{itemize}
+    \item pip install djitellopy
+\end{itemize}
+Für eine Installation, bei der die Bibliothek nach den eigenen Wünschen anpassbar sein soll, benötigt man die Kommandozeilenbefehle:
+\begin{itemize}
+    \item git clone https://github.com/damiafuentes/DJITelloPy.git
+    \item cd DJITelloPy
+    \item pip install -e .
+\end{itemize}
+\newpage
+\subsection{Gängige Methoden}\label{methoden}
+
+Durch die DJITelloPy Bibliothek werden viele Methoden bereitgestellt.\\
+Die wichtigsten sind im Folgenden zusammen mit ihrer Funktion aufgelistet \cite{TelloDoc}.
+
+\begin{itemize}
+    \item DroneVerse = tello.Tello():\\
+    Instanziierung der Tello Klasse mit dem Namen \glqq DroneVerse\grqq{}.
+    \item DroneVerse.connect():\\
+    Wechseln in den SDK Modus - muss vor Steuerbefehlen einmalig aufgerufen werden.
+    \item DroneVerse.takeoff():\\
+    Zum Starten der Drohne - Drohne fliegt nach oben und hält die Position.
+    \item DroneVerse.move\_up(x): Drohne fliegt um \glqq x\grqq{} cm nach oben.
+    \item DroneVerse.move\_down(x): Drohne fliegt um \glqq x\grqq{} cm nach unten.
+    \item DroneVerse.move\_forward(x): Drohne fliegt um \glqq x\grqq{} cm nach vorne.
+    \item DroneVerse.move\_back(x): Drohne fliegt um \glqq x\grqq{} cm nach hinten.
+    \item DroneVerse.move\_right(x): Drohne fliegt um \glqq x\grqq{} cm nach rechts.
+    \item DroneVerse.move\_left(x): Drohne fliegt um \glqq x\grqq{} cm nach links.
+    \item DroneVerse.rotate\_clockwise(x):\\
+    Drohne rotiert \glqq x\grqq{} Grad im Uhrzeigersinn.
+    \item Droneverse.rotate\_counter\_clockwise(x):\\
+    Drohne rotiert \glqq x\grqq{} Grad gegen den Uhrzeigersinn
+    \item DroneVerse.land():\\
+    Drohne landet
+    \item DroneVerse.get\_battery():\\
+    Gibt den Akkustand der Drohne als Int in \% zurück
+    \item DroneVerse.get\_height():\\
+    Gibt die Höhe als Int in cm zurück
+\end{itemize}
+
+\subsection{Tastatur-Steuerung}\label{tastatur}
+
+Nachdem eine funktionierende Gestenerkennung programmiert wurde, bei der für erkannte Gesten ein Tastendruck simuliert wird (siehe Kapitel \ref{ch:interprozesskommunikation}), galt es eine Steuerung für die Drohne, basierend auf dem Tastatur-Input, zu realisieren.\\
+Verwendet wurde dafür die Open-Source Bibliothek \glqq pygame\grqq{} \cite{pygame}\cite{pygameWeb}.\\
+Benötigt wurden zwei Module:
+\begin{itemize}
+    \item TastenErkennung.py
+    \item DrohnenSteuerung.py
+\end{itemize}
+\begin{lstlisting}[language=Python,caption={Modul zur Tastenerkennung - TastenErkennung.py},captionpos=t]
+import pygame
+#Pygame Initialisierung bzw. Tastenerkennung
+def init ():
+    pygame.init()
+    win = pygame.display.set_mode((400,400))
+
+def getKey(keyName):
+    ans = False
+    for eve in pygame.event.get(): pass
+    keyInput = pygame.key.get_pressed()
+    myKey = getattr(pygame, 'K_{}'.format(keyName))
+    if keyInput[myKey]:
+        ans = True
+    pygame.display.update()
+    return ans
+#Ausgabe zur Ueberpruefung der Funktionalitaet
+def main():
+    if getKey("w"):
+        print("Taste w gedrueckt")
+    if getKey("s"):
+        print("Taste s gedrueckt")
+
+if __name__ == '__main__':
+    init()
+    while True:
+        main()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={Modul zur Steuerung der Drohne - DrohnenSteuerung.py},captionpos=t]
+from djitellopy import tello
+from time import sleep
+import Tastenerkennung as te
+
+# Initiieren der Tastenerkennung
+te.init()
+# Instanziierung der Drohne, Verbinden der Drohne und Ausgabe des Batteriestands
+droneverse = tello.Tello()
+droneverse.connect()
+print(droneverse.get_battery)
+
+# Tastenzuweisung
+def getKeyboardInput():
+    lr, fb, ud, yv = 0, 0, 0, 0
+    speed = 50
+
+    if te.getKey("w"):
+        ud = speed #hoch
+    if te.getKey("s"):
+        ud = -speed #runter
+    #Platz fuer weitere Tastenzuweisungen
+        
+    return [lr, fb, ud, yv]
+
+# "Gameloop"
+while True:
+    vals = getKeyboardInput()
+    droneverse.send_rc_control(vals[0], vals[1], vals[2], vals[3])
+    sleep(0.05)
+\end{lstlisting}
+Damit der repräsentative Code-Ausschnitt übersichtlich bleibt, wurden die Tastenzuweisungen für links und rechts (lr), vorwärts und zurück (fb) und die beiden Rotationsrichtungen (yv) absichtlich weggelassen.\\
+Mithilfe dieser Module lässt sich die Drohne nun über den Tastatur-Input steuern, allerdings galt es noch, den in der Gestenerkennung simulierten Tastendruck an dieses Python Programm zu übergeben. (siehe Kapitel \ref{ch:interprozesskommunikation})
+\newpage
+\subsection{Steuerungs-Ablauf}\label{ablauf}
+\begin{figure}[h]
+\centering
+\includegraphics[scale=0.29]{thesis-template/figures/Flowchart_Drohnensteuerung.png}
+\caption{Flowchart Ablauf Drohnensteuerung}
+\end{figure}

@@ -1,0 +1,60 @@
+\section{Technische Komponenten der Tello Drohne}\label{ch:tellofeatures}
+
+(Maximilian Richter)\\
+Am Anfang des Projekts wurden uns von Professor Lano neben den in Kapitel \ref{ch:quadcopter} erwähnten Quadcoptern auch zwei Tello-Drohnen vom Hersteller DJI zur Verfügung gestellt.
+Diese eignen sich aufgrund ihrer weit entwickelten Open Source Bibliotheken, der Robustheit und nicht zuletzt ihres vergleichsweise geringen Preises hervorragend für studentische Projekte \cite{TelloDroneEducation}.
+
+Zunächst galt es aber, die Spezifikationen der Drohne mit den Anforderungen für das Projekt zu vergleichen.
+
+Folgende Komponenten sind in der Tello Drohne verbaut \cite{TelloTechSpecs}:
+\begin{itemize}
+\item HD-Kamera
+\item Barometer
+\item Ultraschallsensor
+\item Netzwerk-Chip (802.11n Wi-Fi, 2,4 GHz)
+\item Status LED
+\item Akku
+\end{itemize}
+
+Im Folgenden wird auf die einzelnen Bauteile in Bezug auf unser Projekt eingegangen.
+
+\subsection{HD Kamera}\label{ch:kamera}
+Die Kamera der Tello-Drohne nimmt Fotos mit 5 Megapixel auf, hat ein Sichtfeld von 82,6° und überträgt Videos in HD 720p \cite{TelloTechSpecs}.
+Aufgrund des Ziels, mit der Drohne zu interagieren, ist diese integrierte Kamera für das Projekt unabdingbar.\\
+Weil zunächst ein Proof of Concept für die erfolgreiche Gestensteuerung wichtig war, verzichteten wir jedoch vorerst darauf, die Videodaten der Drohne für die Gestenerkennung zu analysieren.\\
+Als vereinfachte Alternative wurde die Webcam des steuernden Laptops verwendet.
+
+\subsection{Barometer}\label{ch:barometer}
+Das Barometer wird verwendet, um die Höhe der Drohne im Raum festzustellen.\\
+Dafür misst der Luftdrucksensor den sich verändernden Luftdruck, stellt einen Bezug zwischen Luftdruck und Höhe her und übermittelt den resultierenden Höhenunterschied an die Drohne.
+
+\subsection{Ultraschallsensor}\label{ch:sensor}
+Der Ultraschallsensor ist an der Unterseite der Drohne angebracht und findet seine Anwendung in der Abstandsmessung.\\
+Das ist wichtig, um den Abstand der Drohne zu Gegenständen unter ihr feststellen zu können.
+Dafür sendet der Sensor einen hochfrequenten Schallimpuls aus, welcher von Oberflächen reflektiert wird. Anschließend wird anhand der Zeit, die der Schall benötigt, um wieder zum Sensor zu gelangen, der Abstand berechnet.
+
+\subsection{Netzwerkchip}\label{ch:netzwerk}
+Die Verbindung zwischen Tello-Drohne und PC erfolgt per WLAN auf dem 2,4 GHz Frequenzband \cite{TelloTechSpecs}.\\
+Schon früh war klar, dass dieses Detail zu Problemen führen könnte.\\
+Die meisten Geräte (Handys, Laptops usw.) benutzen nämlich eben jenes Frequenzband für ihre WLAN-Verbindung. Wenn nun bei einer Präsentation der Drohne viele Personen mit eingeschaltetem WLAN anwesend wären, könnte dies durch Überlastung des Frequenzbands zu Latenzen bei der Steuerung der Drohne führen.\\
+Lösen lässt sich dieses Problem dennoch recht einfach, indem wir Besucher unserer Präsentation bitten, ihre mobilen Geräte in den Flug-Modus bzw. auszuschalten.
+\\
+\\
+\\
+\\
+\subsection{Status LED}\label{ch:led}
+Frontal an der Drohne ist eine Status LED angebracht.\\
+Obwohl sie für das Projekt nicht zwingend notwendig ist, bietet uns diese LED Möglichkeiten, das Ausführen von Befehlen transparenter zu gestalten.\\
+Es ist geplant, bestimmte Farben spezifischen Steuerungsbefehlen der Drohne zuzuordnen.
+So bekommen Anwender von der Drohne Echtzeit-Feedback, welche Geste im Moment erkannt wird bzw. welcher Befehl ausgeführt wird.\\
+Eine mögliche intuitive Farbzuordnung der Standardkommandos wäre beispielsweise:
+
+\begin{itemize}
+\item Blau (Himmel) - Drohne fliegt nach oben
+\item Grün (Boden) - Drohne fliegt nach unten
+\item Rot (Anfangsbuchstabe R) - Drohne fliegt nach rechts
+\item Lila (Anfangsbuchstabe L) - Drohne fliegt nach links
+\end{itemize}
+
+\subsection{Akku}\label{ch:akku}
+Die Tello-Drohne verfügt über einen Akku mit einer Kapazität von 1,1 Ah bei 3,8V Spannung. Aufgeladen wird dieser über einen Micro-USB Anschluss.\\ Laut Hersteller reicht die Kapazität für eine durchgehende Flugzeit von 13 Minuten.\\ Glücklicherweise ist der Akku herausnehmbar, weshalb auch längere Präsentationen unseres Projekts mit mehreren Akkus durchführbar sind \cite{TelloTechSpecs}.
