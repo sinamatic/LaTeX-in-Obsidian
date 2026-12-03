@@ -12,14 +12,20 @@ This background is still reflected in the company's work, which combines educati
 Eduard was the first central robot platform developed around this idea. It can therefore be used for teaching mobile robotics as well as for testing sensors, actuators, algorithms or other hardware and software concepts[^4].
 This concept also makes Eduard suitable as a smaller representative platform for developments that would otherwise require considerably larger mobile robots.
 
-![[Eduard_schrägHinten.png|Eduard in fluorescent red color with Off-Road wheels|5cm]] ![[Eduard_mitLidar.png|Blue Eduard with mecanum wheels and LiDAR on top|6cm]]
+| ![[Eduard_schrägHinten.png\|5cm]]                    | ![[Eduard_mitLidar.png\|6cm]]                    |
+| ---------------------------------------------------- | ------------------------------------------------ |
+| Eduard in fluorescent red color with Off-Road wheels | Blue Eduard with mecanum wheels and LiDAR on top |
 
 The product portfolio has expanded beyond Eduard. The mobile platform Arthur[^5] focuses on mobile manipulation and can combine an omnidirectional mobile base with a robotic arm such as the igus ReBeL. It is intended for applications such as autonomous transport, machine operation, object manipulation and the RoboCup Smart Manufacturing League (former \@Work).
 A further product is the sensor ring Vision360[^6], a modular arrangement of 3D Time-of-Flight sensors. Multiple sensor modules can be distributed around a robot and combined to provide up to $360^\circ$ environment coverage. The system is intended for obstacle detection and collision avoidance and can be adapted to robots of different shapes and sizes.
 
-![[Arthur_Sight.png|Robot Arthur with red boxes indicating the fields of view of its surrounding sensor ring Vision360]] ![[Punktwolke_vision360.png|Resulting Vision360 point cloud of a room]]
+| ![[Arthur_Sight.png]] | ![[Punktwolke_vision360.png]] |
+|---|---|
+| Robot Arthur with red boxes indicating the fields of view of its surrounding sensor ring Vision360 | Resulting Vision360 point cloud of a room |
 
-![[kinematicsKit-kim.png|Kinematics Kit Kim]] Instead of providing a complete robot, the Kinematics Kit Kim follows another approach. It provides modular control, motor and power electronics from which users can build their own robot around a Raspberry Pi or an external computer. Depending on the configuration, up to eight DC motors can be controlled. The kit is used, for example, in RobotsUnite projects, where students design and build their own mobile robots[^1].
+| ![[kinematicsKit-kim.png\|40%]] | 51%                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kinematics Kit Kim              | Instead of providing a complete robot, the Kinematics Kit Kim follows another approach. It provides modular control, motor and power electronics from which users can build their own robot around a Raspberry Pi or an external computer. Depending on the configuration, up to eight DC motors can be controlled. The kit is used, for example, in RobotsUnite projects, where students design and build their own mobile robots[^1]. |
 
 In addition to these products, EduArt develops customized robotic systems and software, automation prototypes and autonomous drone applications. PCB design and prototype assembly are also carried out in-house, allowing electronics developed for individual projects to be transferred into later robot prototypes.
 

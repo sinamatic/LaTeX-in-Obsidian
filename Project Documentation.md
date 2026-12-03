@@ -134,5 +134,5 @@ Regeln:
 - Fußnoten klappt einwandfrei
 - Tabellen auch
 - Zitate und Querverweise auch super 
-- Bilder sind noch Problematisch, sehen in Markdown vollflächig aus - nicht so toll. Tabelle?
+- Bilder sind noch Problematisch, sehen in Markdown vollflächig aus - nicht so toll. Tabelle stattdessen machen? Breite dann dort direkt mit angeben, dann gehen auch mehrere Bilder nebeneinander.
 

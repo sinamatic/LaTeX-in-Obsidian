@@ -63,11 +63,9 @@ Darunter das Inhaltsverzeichnis mit `# Titel [[Notiz]]`. Die Notizen, Bilder und
 | Nur einen Abschnitt | `![[Notiz#Abschnitt]]` |
 | Ebene der Einbettung | ergibt sich aus der letzten Überschrift davor |
 | Gruppierung beenden | `---` direkt vor der Einbettung |
-| Abbildung | `![[bild.png\|Beschriftung]]` → Label `fig:bild` (aus dem Dateinamen) |
+| Abbildung | Abbildungs-Tabelle (siehe unten) oder kurz `![[bild.png\|Beschriftung]]` → Label `fig:bild` (aus dem Dateinamen) |
 | Verweis mit eigenem Wort | `Figure @fig:bild` → „Figure 3.1“ (sonst setzt `@fig:bild` das Wort selbst) |
 | Bildgröße | `![[bild.png\|Beschriftung\|5cm]]` (auch `mm`, `50%`, Pixel) |
-| Bilder nebeneinander | `![[a.png\|Beschriftung A]] ![[b.png\|Beschriftung B]]` in **einer** Zeile |
-| Bild mit Text daneben | `![[bild.png\|Beschriftung]] Text …` in einem Absatz |
 | Fußnote | `Text[^1]` und am Notizende `[^1]: [Linktext](https://…)` |
 | Zeilenumbruch in Tabellenzelle | `<br>` |
 | Bild ohne Beschriftung | `![[bild.png\|300]]` (Breite in px) |
@@ -86,6 +84,28 @@ Darunter das Inhaltsverzeichnis mit `# Titel [[Notiz]]`. Die Notizen, Bilder und
 | Seitenumbruch | `<!-- seitenumbruch -->` |
 | Unnummerierte Überschrift | `# Vorwort {-}` |
 | LaTeX im Notfall | einfach hinschreiben, z. B. `\newpage` |
+
+**Abbildungen als Tabelle** (Standard): Die Kopfzeile enthält die Bilder, die Zeile darunter die Beschriftungen. In Obsidian sieht das schon fast aus wie im PDF.
+
+```markdown
+| ![[a.png\|47%]] | ![[b.png\|5cm]] |
+|---|---|
+| Beschriftung A | Beschriftung B |
+
+| ![[kim.png\|40%]] | 51% |
+|---|---|
+| Kinematics Kit Kim | Text neben dem Bild … |
+
+| ![[einzeln.png\|60%]] |
+|---|
+| Beschriftung |
+```
+
+- Kopfzeile: pro Spalte ein Bild **oder** – für eine Textspalte – nur die Breite (`51%`) bzw. leer.
+- `\|47%` = Spaltenbreite in % der Textbreite, `\|5cm` / `\|300` = Bildgröße in der Spalte, beides kombinierbar (`\|47%\|5cm`). Spalten ohne Angabe teilen sich den Rest.
+- Zeile darunter: Beschriftung (leer = ohne Nummer) bzw. der Text der Textspalte (`<br>` Zeilenumbruch, `<br><br>` Absatz).
+- 1, 2, 3 … Spalten. Label je Bild: `fig:<dateiname>`. Nur Bilder → unten bündig; mit Text → oben bündig, Abbildung bleibt an Ort und Stelle.
+- In Obsidian-Tabellen das `|` im Link immer als `\|` schreiben.
 
 **Glossar-Notiz:** Jede Überschrift ist ein Eintrag. Ist die erste Zeile darunter komplett *kursiv*, wird daraus eine Abkürzung (Abkürzungsverzeichnis, beim ersten Vorkommen „Langform (KURZ)“). Sonst ist es ein Glossarbegriff. Im PDF erscheinen nur Einträge, die im Text vorkommen.
 

@@ -558,6 +558,147 @@ local function figure_with_text(img, text, curdir)
   return blocks
 end
 
+
+------------------------------------------------------------------------
+-- Abbildungs-Tabellen: Bilder (und Text) nebeneinander
+--
+--   | ![[a.png|47%]] | ![[b.png|5cm]] | 30% |   ← Bild (Spaltenbreite %, Bildbreite cm/px) oder Textspalte (Breite/leer)
+--   |----------------|----------------|-----|
+--   | Beschriftung A | Beschriftung B | Text neben den Bildern |
+------------------------------------------------------------------------
+
+local function plain_inlines(cell)
+  local inl = List()
+  for _, blk in ipairs(cell.contents) do if blk.content then inl:extend(blk.content) end end
+  return inl
+end
+
+local function trimmed(inl)
+  local out = List()
+  for _, x in ipairs(inl) do
+    if x.t ~= 'Space' and x.t ~= 'SoftBreak' then out:insert(x) end
+  end
+  return out
+end
+
+-- "47%" → Spaltenbreite, "5cm"/"300" → Bildbreite; false, wenn kein Größen-Text
+local function fig_specs(img)
+  local colw, imgw
+  for seg in utils.stringify(img.caption):gmatch('[^|]+') do
+    seg = seg:gsub('^%s+', ''):gsub('%s+$', '')
+    local pct = seg:match('^([%d.]+)%%$')
+    if pct then colw = tonumber(pct) / 100
+    elseif width_tex(seg) then imgw = width_tex(seg)
+    elseif seg ~= '' and seg ~= img.src then return false end
+  end
+  return true, colw, imgw
+end
+
+local function figure_table_cols(tbl)
+  if #tbl.head.rows ~= 1 then return nil end
+  local cols, has_img = {}, false
+  for i, cell in ipairs(tbl.head.rows[1].cells) do
+    local inl = trimmed(plain_inlines(cell))
+    local x = inl[1]
+    if #inl == 1 and x.t == 'Image' and x.classes:includes('wikilink') and is_image_target(x.src) then
+      local ok, colw, imgw = fig_specs(x)
+      if not ok then return nil end
+      cols[i] = { img = x, colw = colw, imgw = imgw }
+      has_img = true
+    else
+      local txt = utils.stringify(inl)
+      if txt == '' then cols[i] = { text = true }
+      elseif txt:match('^[%d.]+%%$') then cols[i] = { text = true, colw = tonumber(txt:match('[%d.]+')) / 100 }
+      else return nil end
+    end
+  end
+  return has_img and cols or nil
+end
+
+local function figure_table(tbl, curdir)
+  local cols = figure_table_cols(tbl)
+  local body = tbl.bodies[1] and tbl.bodies[1].body or {}
+  if #body > 1 then warn('Abbildungs-Tabelle: nur die erste Zeile unter den Bildern wird verwendet') end
+  local second = body[1] and body[1].cells or {}
+  local function below(i) return second[i] and plain_inlines(second[i]) or List() end
+
+  -- Einzelbild: normale Abbildung
+  if #cols == 1 then
+    local c = cols[1]
+    local p = resolve(c.img.src, curdir, false)
+    if not p then warn('Bild nicht gefunden: ' .. c.img.src) end
+    local im = pandoc.Image({}, p or c.img.src)
+    if c.imgw then im.attributes.width = c.imgw
+    elseif c.colw then im.attributes.width = string.format('%d%%', math.floor(c.colw * 100 + 0.5)) end
+    local cap = below(1)
+    if #trimmed(cap) == 0 then return { pandoc.Para({ im }) } end
+    return { pandoc.Figure({ pandoc.Plain({ im }) }, { pandoc.Plain(cap) }, pandoc.Attr(fig_id(c.img.src))) }
+  end
+
+  -- Spaltenbreiten: angegebene fest, Rest teilt sich 94 % der Textbreite
+  local fixed, free, has_text = 0, 0, false
+  for _, c in ipairs(cols) do
+    if c.colw then fixed = fixed + c.colw else free = free + 1 end
+    if c.text then has_text = true end
+  end
+  local share = free > 0 and math.max((0.94 - fixed) / free, 0.1) or 0
+  -- neben Text: oben bündig, Abbildung bleibt an Ort und Stelle ([H]);
+  -- nur Bilder: unten bündig wie bei LaTeX-minipages üblich
+  local vs = has_text and '\\vspace{0pt}' or ''
+  local notes = List()
+  local inl = List({ rawi('\\begin{figure}' .. (has_text and '[H]' or '[ht]') .. '\n\\centering\n') })
+  for i, c in ipairs(cols) do
+    if i > 1 then inl:insert(rawi('\\hfill\n')) end
+    local w = string.format('%.3f', c.colw or share)
+    if c.img then
+      local p = resolve(c.img.src, curdir, false)
+      if not p then warn('Bild nicht gefunden: ' .. c.img.src) end
+      inl:insert(rawi('\\begin{minipage}[t]{' .. w .. '\\linewidth}' .. vs .. '\\centering\n'
+        .. '\\includegraphics[width=' .. (c.imgw or '\\linewidth') .. ']{' .. (p or c.img.src) .. '}\n'))
+      local cap = below(i)
+      if #trimmed(cap) > 0 then
+        inl:insert(rawi('\\caption{'))
+        inl:extend(cap)
+        inl:insert(rawi('}\\label{' .. fig_id(c.img.src) .. '}\n'))
+      end
+      inl:insert(rawi('\\end{minipage}'))
+    else
+      local text = pandoc.Inlines(below(i)):walk({
+        Note = function(n) notes:insert(n); return rawi('\\footnotemark') end,
+      })
+      -- <br><br> = neuer Absatz, <br> = Zeilenumbruch
+      local t, k = List(), 1
+      while k <= #text do
+        if text[k].t == 'LineBreak' and text[k + 1] and text[k + 1].t == 'LineBreak' then
+          t:insert(rawi('\\par ')); k = k + 2
+        elseif text[k].t == 'LineBreak' then
+          t:insert(rawi('\\newline ')); k = k + 1
+        else
+          t:insert(text[k]); k = k + 1
+        end
+      end
+      inl:insert(rawi('\\begin{minipage}[t]{' .. w .. '\\linewidth}' .. vs
+        .. '\\normalfont\\normalsize\\ifdefined\\onehalfspacing\\onehalfspacing\\fi'
+        .. '\\setlength{\\parskip}{0.5\\baselineskip}\\setlength{\\parindent}{0pt}\n'))
+      inl:extend(t)
+      inl:insert(rawi('\n\\end{minipage}'))
+    end
+  end
+  inl:insert(rawi('\n\\end{figure}'))
+  local blocks = List({ pandoc.Plain(inl) })
+  if #notes > 0 then
+    local t = List({ rawi('\\addtocounter{footnote}{-' .. (#notes - 1) .. '}') })
+    for i, n in ipairs(notes) do
+      t:insert(rawi('\\footnotetext{'))
+      for _, nb in ipairs(n.content) do if nb.content then t:extend(nb.content) end end
+      t:insert(rawi('}'))
+      if i < #notes then t:insert(rawi('\\stepcounter{footnote}')) end
+    end
+    blocks:insert(pandoc.Plain(t))
+  end
+  return blocks
+end
+
 ------------------------------------------------------------------------
 -- Tabellen im Linien-Stil (xltabular), wenn "tabellenstil: linien"
 ------------------------------------------------------------------------
@@ -797,6 +938,9 @@ local function process_blocks(blocks, file, stack, meta)
       level = b.level
       b.attributes['wl-note'] = notename
       out:insert(b)
+
+    elseif b.t == 'Table' and figure_table_cols(b) then
+      out:extend(figure_table(b, curdir))
 
     elseif side_by_side(b) then
       out:insert(figure_row(side_by_side(b), curdir))
