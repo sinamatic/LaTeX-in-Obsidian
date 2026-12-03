@@ -32,6 +32,7 @@ glossar: "[[}BA - Glossary]]"
 bibliography: "}BA-bib.bib"
 csl: ieee-gruppiert
 tabellenstil: linien
+codestil: listings
 literatur-titel: Bibliography
 abbildungsverzeichnis-hinweis: The EdukARt keyvisual combines AI-generated content with other image material assembled and edited by the author in Adobe Photoshop. Sources of externally created assets are identified in the corresponding sections.
 ---
@@ -61,6 +62,18 @@ As discussed in [[}BA - Main#Background and Related Work|Background and Related 
 
 ## Mobile Mixed Reality Technologies [[}BA3 - Mobile Mixed Reality Technologies]]
 ## Robot Eduard as the Physical Platform [[}BA3 - Robot Eduard as the Physical Platform]]
+
+# Design and Implementation of EdukARt
+
+This Chapter presents the game concept and derives the functional, software, and hardware requirements of the prototype. It then describes the development environment and the implementation of EdukARt. The implementation covers robot communication and control, spatial localization, track creation, and gameplay.
+
+## Game Concept and Scope of the Prototype [[}BA4 - Game Concept and Scope of the Prototype]]
+## Development Process and Technical Environment [[}BA4 - Development Process and Technical Environment]]
+## Implementation and System Overview [[}BA4 - Implementation and System Overview]]
+### Robot Remote: Connecting and Controlling Eduard [[}BA4 - Robot Remote]]
+### Courses: Creating a Map Using a Spatial Reference System [[}BA4 - Courses]]
+### Virtual Game Elements: Creation and Interaction [[}BA4 - Virtual Game Elements]]
+### Start Game: Running a Race [[}BA4 - Start Game]]
 
 <!-- backmatter -->
 <!-- abbildungsverzeichnis -->

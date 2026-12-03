@@ -1,0 +1,11 @@
+# Implementation and System Overview
+
+The difficulties encountered in the first prototype made the separation of components a central consideration for EdukARt. Integrating physical robot control into the existing AR functionality had introduced duplicated code and changes that affected other parts of the application. The second prototype therefore needed a structure in which both robot representations could share common functions, while new features could be added without repeatedly changing unrelated components.
+
+The software structure of EdukARt therefore separates user interaction, robot control, communication, spatial tracking, and gameplay into components with distinct responsibilities. Shared functionality is reused across the application, while robot-specific behavior is handled separately. This organization aims to keep changes manageable and reduce duplicated code, particularly where the physical and virtual robots use the same control functions. The separation between the AR Eduard and the physical Eduard also provides a basis for integrating other virtual or physical robots through robot-specific implementations without restructuring the entire application. An overview of the prototype's functionality is shown in Fig. @fig:diagramm.
+
+| ![[Diagramm.png\|trim=45 0 45 0,clip]] |
+|---|
+| System architecture of the EdukARt prototype |
+
+The following sections describe its implementation in the order of the intended workflow for first-time use. `Robot Remote` (Section @subsec:robot-remote) provides the functions required to connect and control the physical robot, including joystick-based movement and lighting control. `Courses` (Section @subsec:courses-spatial-reference-map) allows users to create, edit, and delete race tracks containing items and obstacles (@subsec:items-and-obstacles). From `Start Game` (Section @subsec:start-game-running-race), users can either open `Courses` or load an existing course and begin a race. Results can be saved and compared through `Scores`, while `Settings` provides supporting and debugging functions. The menu itself places `Start Game` first to provide quick access to existing courses. Alternative approaches and the reasons for discarding them are discussed where relevant. The accompanying tables summarize the responsibilities of the main software components.

@@ -581,17 +581,19 @@ local function trimmed(inl)
   return out
 end
 
--- "47%" → Spaltenbreite, "5cm"/"300" → Bildbreite; false, wenn kein Größen-Text
+-- Angaben am Bild: "47%" Spaltenbreite, "5cm"/"300" Bildbreite,
+-- "trim=45 0 45 0,clip" weitere \includegraphics-Optionen; false, wenn kein Größen-Text
 local function fig_specs(img)
-  local colw, imgw
+  local colw, imgw, opts = nil, nil, {}
   for seg in utils.stringify(img.caption):gmatch('[^|]+') do
     seg = seg:gsub('^%s+', ''):gsub('%s+$', '')
     local pct = seg:match('^([%d.]+)%%$')
     if pct then colw = tonumber(pct) / 100
     elseif width_tex(seg) then imgw = width_tex(seg)
+    elseif seg:find('=') or seg == 'clip' then table.insert(opts, seg)
     elseif seg ~= '' and seg ~= img.src then return false end
   end
-  return true, colw, imgw
+  return true, colw, imgw, opts
 end
 
 local function figure_table_cols(tbl)
@@ -601,9 +603,9 @@ local function figure_table_cols(tbl)
     local inl = trimmed(plain_inlines(cell))
     local x = inl[1]
     if #inl == 1 and x.t == 'Image' and x.classes:includes('wikilink') and is_image_target(x.src) then
-      local ok, colw, imgw = fig_specs(x)
+      local ok, colw, imgw, opts = fig_specs(x)
       if not ok then return nil end
-      cols[i] = { img = x, colw = colw, imgw = imgw }
+      cols[i] = { img = x, colw = colw, imgw = imgw, opts = opts }
       has_img = true
     else
       local txt = utils.stringify(inl)
@@ -615,72 +617,152 @@ local function figure_table_cols(tbl)
   return has_img and cols or nil
 end
 
-local function figure_table(tbl, curdir)
+local function includegraphics(c, curdir, width)
+  local p = resolve(c.img.src, curdir, false)
+  if not p then warn('Bild nicht gefunden: ' .. c.img.src) end
+  local o = { 'width=' .. (c.imgw or width) }
+  for _, x in ipairs(c.opts or {}) do table.insert(o, x) end
+  return '\\includegraphics[' .. table.concat(o, ',') .. ']{' .. (p or c.img.src) .. '}'
+end
+
+-- Beschriftung "[Text]" → nur Nummer im Text, "Text" im Abbildungsverzeichnis
+local function caption_inlines(cap, label)
+  local t = utils.stringify(cap):gsub('^%s+', ''):gsub('%s+$', '')
+  local out = List()
+  if t:match('^%[.*%]$') then
+    local inner = List({ table.unpack(trimmed(cap) and cap) })
+    while inner[1] and inner[1].t == 'Space' do inner:remove(1) end
+    local f, l = inner[1], inner[#inner]
+    if f.t == 'Str' then inner[1] = pandoc.Str(f.text:sub(2)) end
+    l = inner[#inner]
+    if l.t == 'Str' then inner[#inner] = pandoc.Str(l.text:sub(1, -2)) end
+    out:insert(rawi('{\\captionsetup{labelsep=none}\\caption['))
+    out:extend(inner)
+    out:insert(rawi(']{}\\label{' .. label .. '}}'))
+  else
+    out:insert(rawi('\\caption{'))
+    out:extend(cap)
+    out:insert(rawi('}\\label{' .. label .. '}'))
+  end
+  return out
+end
+
+local table_tabularx -- weiter unten definiert
+
+local function figure_table(tbl, curdir, nexttable)
   local cols = figure_table_cols(tbl)
   local body = tbl.bodies[1] and tbl.bodies[1].body or {}
   if #body > 1 then warn('Abbildungs-Tabelle: nur die erste Zeile unter den Bildern wird verwendet') end
   local second = body[1] and body[1].cells or {}
   local function below(i) return second[i] and plain_inlines(second[i]) or List() end
+  local function empty(i) return #trimmed(below(i)) == 0 end
+  local consumed = false
 
   -- Einzelbild: normale Abbildung
   if #cols == 1 then
     local c = cols[1]
     local p = resolve(c.img.src, curdir, false)
     if not p then warn('Bild nicht gefunden: ' .. c.img.src) end
+    if #c.opts > 0 or utils.stringify(below(1)):match('^%s*%[.*%]%s*$') then
+      local inl = List({ rawi('\\begin{figure}\n\\centering\n' .. includegraphics(c, curdir,
+        c.colw and string.format('%.3f\\linewidth', c.colw) or '\\linewidth') .. '\n') })
+      if not empty(1) then inl:extend(caption_inlines(below(1), fig_id(c.img.src))) end
+      inl:insert(rawi('\n\\end{figure}'))
+      return { pandoc.Plain(inl) }, false
+    end
     local im = pandoc.Image({}, p or c.img.src)
     if c.imgw then im.attributes.width = c.imgw
     elseif c.colw then im.attributes.width = string.format('%d%%', math.floor(c.colw * 100 + 0.5)) end
-    local cap = below(1)
-    if #trimmed(cap) == 0 then return { pandoc.Para({ im }) } end
-    return { pandoc.Figure({ pandoc.Plain({ im }) }, { pandoc.Plain(cap) }, pandoc.Attr(fig_id(c.img.src))) }
+    if empty(1) then return { pandoc.Para({ im }) }, false end
+    return { pandoc.Figure({ pandoc.Plain({ im }) }, { pandoc.Plain(below(1)) }, pandoc.Attr(fig_id(c.img.src))) }, false
   end
 
   -- Spaltenbreiten: angegebene fest, Rest teilt sich 94 % der Textbreite
-  local fixed, free, has_text = 0, 0, false
-  for _, c in ipairs(cols) do
-    if c.colw then fixed = fixed + c.colw else free = free + 1 end
-    if c.text then has_text = true end
-  end
+  local fixed, free = 0, 0
+  for _, c in ipairs(cols) do if c.colw then fixed = fixed + c.colw else free = free + 1 end end
   local share = free > 0 and math.max((0.94 - fixed) / free, 0.1) or 0
-  -- neben Text: oben bündig, Abbildung bleibt an Ort und Stelle ([H]);
-  -- nur Bilder: unten bündig wie bei LaTeX-minipages üblich
-  local vs = has_text and '\\vspace{0pt}' or ''
-  local notes = List()
-  local inl = List({ rawi('\\begin{figure}' .. (has_text and '[H]' or '[ht]') .. '\n\\centering\n') })
+  for _, c in ipairs(cols) do c.w = c.colw or share end
+
+  -- Einheiten bilden: Bildgruppen (leere Beschriftung rechts neben einer
+  -- Beschriftung = gemeinsame Beschriftung), Textspalten, eingebettete Tabelle
+  local units, has_text, has_table = {}, false, false
   for i, c in ipairs(cols) do
-    if i > 1 then inl:insert(rawi('\\hfill\n')) end
-    local w = string.format('%.3f', c.colw or share)
-    if c.img then
-      local p = resolve(c.img.src, curdir, false)
-      if not p then warn('Bild nicht gefunden: ' .. c.img.src) end
-      inl:insert(rawi('\\begin{minipage}[t]{' .. w .. '\\linewidth}' .. vs .. '\\centering\n'
-        .. '\\includegraphics[width=' .. (c.imgw or '\\linewidth') .. ']{' .. (p or c.img.src) .. '}\n'))
-      local cap = below(i)
-      if #trimmed(cap) > 0 then
-        inl:insert(rawi('\\caption{'))
-        inl:extend(cap)
-        inl:insert(rawi('}\\label{' .. fig_id(c.img.src) .. '}\n'))
-      end
-      inl:insert(rawi('\\end{minipage}'))
+    local last = units[#units]
+    if c.img and empty(i) and last and last.kind == 'img' and last.caption then
+      table.insert(last.imgs, c); last.w = last.w + c.w
+    elseif c.img then
+      table.insert(units, { kind = 'img', imgs = { c }, w = c.w, caption = not empty(i) and below(i) or nil })
+    elseif empty(i) and nexttable and not consumed then
+      consumed = true; has_table = true
+      table.insert(units, { kind = 'table', w = c.w, tbl = nexttable })
     else
-      local text = pandoc.Inlines(below(i)):walk({
-        Note = function(n) notes:insert(n); return rawi('\\footnotemark') end,
-      })
-      -- <br><br> = neuer Absatz, <br> = Zeilenumbruch
-      local t, k = List(), 1
-      while k <= #text do
-        if text[k].t == 'LineBreak' and text[k + 1] and text[k + 1].t == 'LineBreak' then
-          t:insert(rawi('\\par ')); k = k + 2
-        elseif text[k].t == 'LineBreak' then
-          t:insert(rawi('\\newline ')); k = k + 1
-        else
-          t:insert(text[k]); k = k + 1
-        end
+      has_text = true
+      table.insert(units, { kind = 'text', w = c.w, text = below(i) })
+    end
+  end
+
+  local notes = List()
+  local function text_inlines(text)
+    text = pandoc.Inlines(text):walk({
+      Note = function(n) notes:insert(n); return rawi('\\footnotemark') end,
+    })
+    local t, k = List(), 1   -- <br><br> = Absatz, <br> = Zeilenumbruch
+    while k <= #text do
+      if text[k].t == 'LineBreak' and text[k + 1] and text[k + 1].t == 'LineBreak' then
+        t:insert(rawi('\\par ')); k = k + 2
+      elseif text[k].t == 'LineBreak' then t:insert(rawi('\\newline ')); k = k + 1
+      else t:insert(text[k]); k = k + 1 end
+    end
+    return t
+  end
+  local function images(u)
+    local k = #u.imgs
+    if k == 1 then return includegraphics(u.imgs[1], curdir, '\\linewidth') .. '\n' end
+    local parts = {}
+    for _, c in ipairs(u.imgs) do
+      table.insert(parts, includegraphics(c, curdir, string.format('%.3f\\linewidth', 0.97 / k)))
+    end
+    return table.concat(parts, '%\n\\hfill\n') .. '\n'
+  end
+  local function mp(w, top) return '\\begin{minipage}[t]{' .. string.format('%.3f', w) .. '\\linewidth}' .. (top and '\\vspace{0pt}' or '') end
+  local TEXTSTYLE = '\\normalfont\\normalsize\\ifdefined\\onehalfspacing\\onehalfspacing\\fi'
+    .. '\\setlength{\\parskip}{0.5\\baselineskip}\\setlength{\\parindent}{0pt}\n'
+
+  local top = has_text or has_table
+  local inl = List({ rawi('\\begin{figure}' .. (top and '[H]' or '[ht]') .. '\n\\centering\n') })
+  for n, u in ipairs(units) do
+    if n > 1 then inl:insert(rawi('\\hfill\n')) end
+    if u.kind == 'img' then
+      inl:insert(rawi(mp(u.w, top) .. (has_table and '' or '\\centering') .. '\n' .. images(u)))
+      if u.caption and not has_table then
+        inl:extend(caption_inlines(u.caption, fig_id(u.imgs[1].img.src)))
       end
-      inl:insert(rawi('\\begin{minipage}[t]{' .. w .. '\\linewidth}' .. vs
-        .. '\\normalfont\\normalsize\\ifdefined\\onehalfspacing\\onehalfspacing\\fi'
-        .. '\\setlength{\\parskip}{0.5\\baselineskip}\\setlength{\\parindent}{0pt}\n'))
-      inl:extend(t)
+      inl:insert(rawi('\n\\end{minipage}'))
+    elseif u.kind == 'table' then
+      inl:insert(rawi(mp(u.w, true) .. '\n'))
+      inl:insert(table_tabularx(u.tbl))
+      inl:insert(rawi('\n\\end{minipage}'))
+    else
+      inl:insert(rawi(mp(u.w, true) .. TEXTSTYLE))
+      inl:extend(text_inlines(u.text))
+      inl:insert(rawi('\n\\end{minipage}'))
+    end
+  end
+  if has_table then
+    -- zweite Zeile: Beschriftungen auf gleicher Höhe
+    inl:insert(rawi('\n\n\\par\\noindent\n'))
+    for n, u in ipairs(units) do
+      if n > 1 then inl:insert(rawi('\\hfill\n')) end
+      inl:insert(rawi(mp(u.w, true)))
+      if u.kind == 'img' and u.caption then
+        inl:extend(caption_inlines(u.caption, fig_id(u.imgs[1].img.src)))
+      elseif u.kind == 'table' then
+        local cap = List()
+        for _, cb in ipairs(u.tbl.caption.long) do if cb.content then cap:extend(cb.content) end end
+        inl:insert(rawi('\\captionof{table}{'))
+        inl:extend(cap)
+        inl:insert(rawi('}' .. (u.tbl.identifier ~= '' and ('\\label{' .. u.tbl.identifier .. '}') or '')))
+      end
       inl:insert(rawi('\n\\end{minipage}'))
     end
   end
@@ -696,7 +778,7 @@ local function figure_table(tbl, curdir)
     end
     blocks:insert(pandoc.Plain(t))
   end
-  return blocks
+  return blocks, consumed
 end
 
 ------------------------------------------------------------------------
@@ -725,13 +807,26 @@ local function row_inlines(row, header)
   return inl
 end
 
-local function table_lines(tbl)
+local function table_spec(tbl, unit, first_default)
   local n = #tbl.colspecs
-  local w1 = tbl.colspecs[1][2]
-  if type(w1) ~= 'number' then w1 = n == 2 and 0.29 or 0.22 end
-  local spec = '@{}>{\\obstabfirst}p{' .. string.format('%.2f', w1) .. '\\textwidth}'
-  for _ = 2, n do spec = spec .. '!{\\obstabrule}>{\\obstabcol}X' end
-  spec = spec .. '@{}'
+  local first = tbl.classes:includes('upright') and '\\obstabcol' or '\\obstabfirst'
+  local spec = '@{}'
+  for i = 1, n do
+    local w = tbl.colspecs[i][2]
+    if i > 1 then spec = spec .. '!{\\obstabrule}' end
+    local style = i == 1 and first or '\\obstabcol'
+    if i < n and (type(w) == 'number' or i == 1) then
+      if type(w) ~= 'number' then w = first_default or (n == 2 and 0.29 or 0.22) end
+      spec = spec .. '>{' .. style .. '}p{' .. string.format('%.2f', w) .. unit .. '}'
+    else
+      spec = spec .. '>{' .. style .. '}X'
+    end
+  end
+  return spec .. '@{}'
+end
+
+local function table_lines(tbl)
+  local spec = table_spec(tbl, '\\textwidth')
   local inl = List({ rawi('\\obstabstart\n\\begin{xltabular}{\\textwidth}{' .. spec .. '}\n') })
   local head = tbl.head.rows
   for _, which in ipairs({ '\\endfirsthead\n', '\\endhead\n' }) do
@@ -756,6 +851,21 @@ local function table_lines(tbl)
   inl:insert(rawi('\\end{xltabular}\n\\obstabend'))
   return pandoc.Plain(inl)
 end
+
+-- Tabelle in einer Abbildungs-Spalte (ohne Beschriftung, die kommt per \captionof)
+table_tabularx = function(tbl)
+  local inl = List({ rawi('\\obstabstart\n\\begin{tabularx}{\\linewidth}{' .. table_spec(tbl, '\\linewidth', 0.28) .. '}\n') })
+  for _, r in ipairs(tbl.head.rows) do
+    inl:insert(rawi('\\obstabhead\n'))
+    inl:extend(row_inlines(r, true))
+  end
+  for _, body in ipairs(tbl.bodies) do
+    for _, r in ipairs(body.body) do inl:extend(row_inlines(r, false)) end
+  end
+  inl:insert(rawi('\\end{tabularx}\n\\obstabend'))
+  return pandoc.Span(inl)
+end
+
 
 local function shift_headers(blocks, delta)
   if delta == 0 then return blocks end
@@ -830,6 +940,77 @@ local function refs_block(meta)
   }
 end
 
+
+------------------------------------------------------------------------
+-- Code-Listings: Codeblock + ": Beschriftung {#lst:name}"
+------------------------------------------------------------------------
+
+local LST_LANG = { bash = 'bash', sh = 'bash', python = 'Python', c = 'C', cpp = 'C++',
+  ['c++'] = 'C++', java = 'Java', xml = 'XML', html = 'HTML', sql = 'SQL', tex = 'TeX',
+  latex = 'TeX', matlab = 'Matlab', ruby = 'Ruby', perl = 'Perl', php = 'PHP' }
+
+local function code_caption(b)
+  if not b or b.t ~= 'Para' or not b.content[1] or b.content[1].t ~= 'Str' or b.content[1].text ~= ':' then
+    return nil
+  end
+  local inl = List({ table.unpack(b.content, 2) })
+  while inl[1] and inl[1].t == 'Space' do inl:remove(1) end
+  -- Attribute am Ende: {#id .klasse …}
+  local text = utils.stringify(inl)
+  local id, classes = '', {}
+  local attr = text:match('(%b{})%s*$')
+  if attr and attr:match('^{[#.]') then
+    for tok in attr:sub(2, -2):gmatch('%S+') do
+      if tok:sub(1, 1) == '#' then id = tok:sub(2) elseif tok:sub(1, 1) == '.' then table.insert(classes, tok:sub(2)) end
+    end
+    -- Attribut-Tokens am Ende entfernen
+    local depth = 0
+    while #inl > 0 do
+      local x = table.remove(inl)
+      if x.t == 'Str' and x.text:find('{') then break end
+    end
+    while inl[#inl] and inl[#inl].t == 'Space' do inl:remove(#inl) end
+  end
+  return inl, id, classes
+end
+
+-- Pandoc hängt ": Beschriftung" auch an die FOLGENDE Tabelle. Steht eine
+-- lst:-Beschriftung zwischen Codeblock und Tabelle, gehört sie zum Codeblock.
+local function fix_captions(blocks)
+  local out, i = List(), 1
+  while i <= #blocks do
+    local b, n = blocks[i], blocks[i + 1]
+    if b.t == 'CodeBlock' and n and n.t == 'Table' and n.identifier:match('^lst:') then
+      local cap = List()
+      for _, cb in ipairs(n.caption.long) do if cb.content then cap:extend(cb.content) end end
+      local para = List({ pandoc.Str(':'), pandoc.Space() })
+      para:extend(cap)
+      para:extend({ pandoc.Space(), pandoc.Str('{#' .. n.identifier .. '}') })
+      out:insert(b)
+      out:insert(pandoc.Para(para))
+      local tcap, tid, tcls = code_caption(blocks[i + 2])
+      n.caption.long = pandoc.Blocks({ pandoc.Plain(tcap or {}) })
+      n.identifier = tid or ''
+      n.classes = tcls or {}
+      out:insert(n)
+      i = i + (tcap and 3 or 2)
+    else
+      out:insert(b); i = i + 1
+    end
+  end
+  return out
+end
+
+local function lstlisting(b, cap, id)
+  local o = {}
+  local lang = b.classes[1] and LST_LANG[b.classes[1]:lower()]
+  if lang then table.insert(o, 'language=' .. lang) end
+  if cap and #cap > 0 then table.insert(o, 'caption={' .. inlines_latex(cap) .. '}') end
+  if id and id ~= '' then table.insert(o, 'label={' .. id .. '}') end
+  local opt = #o > 0 and ('[' .. table.concat(o, ',') .. ']') or ''
+  return raw('\\begin{lstlisting}' .. opt .. '\n' .. b.text .. '\n\\end{lstlisting}')
+end
+
 local load_note -- forward
 
 -- Wikilink am Ende einer Überschrift: "# Einleitung [[Notiz]]"
@@ -890,7 +1071,10 @@ local function process_blocks(blocks, file, stack, meta)
     end
   end
 
+  blocks = fix_captions(blocks)
+  local skip = {}
   for i, b in ipairs(blocks) do
+    if skip[i] then goto continue end
     local items = embeds_of(b)
     local nxt = blocks[i + 1] and embeds_of(blocks[i + 1])
     if b.t == 'HorizontalRule' and nxt and not is_image_target(nxt[1].target) then
@@ -940,7 +1124,25 @@ local function process_blocks(blocks, file, stack, meta)
       out:insert(b)
 
     elseif b.t == 'Table' and figure_table_cols(b) then
-      out:extend(figure_table(b, curdir))
+      local nt = blocks[i + 1] and blocks[i + 1].t == 'Table'
+        and not figure_table_cols(blocks[i + 1]) and blocks[i + 1] or nil
+      local res, consumed = figure_table(b, curdir, nt)
+      out:extend(res)
+      if consumed then skip[i + 1] = true end
+
+    elseif b.t == 'CodeBlock' and code_caption(blocks[i + 1]) then
+      -- Codeblock + Zeile ": Beschriftung {#lst:…}"
+      local cap, id = code_caption(blocks[i + 1])
+      skip[i + 1] = true
+      if meta.codestil and utils.stringify(meta.codestil) == 'listings' then
+        out:insert(lstlisting(b, cap, id))
+      else
+        b.identifier = id
+        out:insert(b)
+      end
+
+    elseif b.t == 'CodeBlock' and meta.codestil and utils.stringify(meta.codestil) == 'listings' then
+      out:insert(lstlisting(b))
 
     elseif side_by_side(b) then
       out:insert(figure_row(side_by_side(b), curdir))
@@ -970,6 +1172,7 @@ local function process_blocks(blocks, file, stack, meta)
     else
       out:insert(b)
     end
+    ::continue::
   end
 
   -- Bildpfade in normaler Markdown-Syntax relativ zur Notiz auflösen
@@ -996,6 +1199,12 @@ end
 -- IDs vergeben und Wikilinks auflösen
 ------------------------------------------------------------------------
 
+-- Überschriften vergleichen ohne Groß-/Kleinschreibung und Satzzeichen
+-- (Obsidian lässt z. B. ":" in Überschrift-Links weg)
+local function hkey(s)
+  return (nfc(s):lower():gsub('[%s%p]', ''))
+end
+
 local function finalize(blocks)
   local used, by_note, by_heading = {}, {}, {}
   blocks = blocks:walk({
@@ -1015,7 +1224,7 @@ local function finalize(blocks)
       local note = h.attributes['wl-note']
       if note then
         by_note[note] = by_note[note] or h.identifier
-        by_heading[note .. '#' .. utils.stringify(h.content):lower()] = h.identifier
+        by_heading[note .. '#' .. hkey(utils.stringify(h.content))] = h.identifier
         h.attributes['wl-note'] = nil
       end
       return h
@@ -1027,7 +1236,7 @@ local function finalize(blocks)
       if not note then return nil end
       local heading = el.attributes['wl-heading']
       local id
-      if heading ~= '' then id = by_heading[note .. '#' .. heading] else id = by_note[note] end
+      if heading ~= '' then id = by_heading[note .. '#' .. hkey(heading)] else id = by_note[note] end
       if not id then -- nicht im Dokument: Alias als Text, sonst "??" wie in LaTeX
         warn('Verweisziel ist (noch) nicht im Dokument: ' .. el.target)
         if el.attributes['wl-alias'] == '1' then return el.content end
